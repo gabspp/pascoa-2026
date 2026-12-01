@@ -430,11 +430,7 @@ SELECT d::date,
 FROM generate_series('2026-12-01'::date, '2026-12-31'::date, interval '1 day') d
 WHERE extract(isodow FROM d) <> 1          -- segunda fechada
   AND d::date <> '2026-12-25'
-ON CONFLICT (data) DO UPDATE SET
-  ativo = TRUE,
-  permite_retirada = EXCLUDED.permite_retirada,
-  permite_entrega  = EXCLUDED.permite_entrega,
-  horario          = EXCLUDED.horario;
+ON CONFLICT (data) DO NOTHING;   -- não sobrescreve ajustes feitos no admin
 
 -- FAQs do Natal (as da Páscoa ficam guardadas e saem do ar)
 UPDATE faqs SET ativo = FALSE WHERE campanha = 'pascoa-2026';
