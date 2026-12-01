@@ -177,9 +177,12 @@ Feito:
 - `loja.html`: tamanhos, estoque, antecedência, datas por modalidade, checkout seguro, mensagem do WhatsApp com código SFN.
 - `admin.html`: campanha ativa, entrega/retirada e horário por data, preços P/G, vendidos/limite, bloqueio de ativar produto sem preço.
 
+- `index.html` (01/12): home de Natal com faixa de mensagem, hero com fotos, 3 vitrines automáticas, Como pedir, Informações importantes, Dúvidas e rodapé com a arte do cartaz.
+- `informacoes.html`: informações importantes de Natal + FAQ.
+- Loja: visual de Natal, links diretos da home (`?cat=` e `?produto=`), prazo final de pedidos (`configuracoes.ultimo_dia_pedidos` = 18/12, conferido também no banco), descrições das sobremesas, fotos novas, montador de caixas recusa caixa incompleta.
+
 Falta:
-1. Rodar `execution/natal_2026.sql` no Supabase (depois de confirmar que o site de brindes não usa as tabelas `pedidos`, `pedido_itens` e `clientes`).
+1. Rodar `execution/natal_2026.sql` no Supabase (pode rodar de novo se já tiver rodado: atualiza nomes, descrições, fotos e prazo sem duplicar).
 2. Preços de bolos, sobremesas e itens do cardápio; definir pelo admin e ativar.
-3. Visual de Natal: `index.html` (ainda é a home da Páscoa), página `sobremesas-de-natal.html`, fotos e artes.
-4. Ícone do carrinho (ainda usa os ovinhos de Páscoa).
-5. Lançamento: juntar o branch no `main` e tirar os redirecionamentos de `/`, `/loja`, `/informacoes` e `/admin` do `vercel.json`.
+3. Foto do crocante de pão de mel.
+4. Lançamento: juntar o branch no `master` e tirar os redirecionamentos de `/`, `/loja`, `/informacoes` e `/admin` do `vercel.json`.

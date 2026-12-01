@@ -186,6 +186,9 @@ BEGIN
   IF status_conta_venda(v_pedido.status) THEN
     RETURN json_build_object('codigo', v_pedido.codigo);   -- clique duplo: devolve o mesmo código
   END IF;
+  IF hoje_rio() > COALESCE((SELECT valor::date FROM configuracoes WHERE chave = 'ultimo_dia_pedidos'), '2999-12-31') THEN
+    RAISE EXCEPTION 'PEDIDOS_ENCERRADOS';
+  END IF;
   IF jsonb_typeof(p_itens) <> 'array' OR jsonb_array_length(p_itens) = 0 THEN
     RAISE EXCEPTION 'CARRINHO_VAZIO';
   END IF;
@@ -273,6 +276,7 @@ GRANT EXECUTE ON FUNCTION campanha_ativa()                             TO anon, 
 INSERT INTO configuracoes (chave, valor) VALUES
   ('campanha_ativa',     'natal-2026'),
   ('prefixo_codigo',     'SFN'),
+  ('ultimo_dia_pedidos', '2026-12-18'),
   ('endereco_retirada',  'Rua Arthur Bernardes, 26, loja B — Catete, Rio de Janeiro')
 ON CONFLICT (chave) DO UPDATE SET valor = EXCLUDED.valor;
 
@@ -295,6 +299,11 @@ ON CONFLICT (slug) DO UPDATE SET nome = EXCLUDED.nome, ordem = EXCLUDED.ordem, c
 
 -- Produtos da Páscoa saem do ar
 UPDATE produtos SET ativo = FALSE WHERE campanha = 'pascoa-2026';
+
+UPDATE produtos SET nome = 'Pavê de rabanada'
+  WHERE campanha = 'natal-2026' AND nome = 'Pavê rabanada';
+UPDATE produtos SET nome = 'Pavê de cupuaçu e castanha-do-pará'
+  WHERE campanha = 'natal-2026' AND nome = 'Pavê de cupuaçu com castanha-do-pará';
 
 -- Produtos do Natal. Os que ainda não têm preço entram INATIVOS (ativo = false):
 -- definir o preço e ativar pelo admin.
@@ -354,10 +363,10 @@ SELECT * FROM (VALUES
   ('natal-2026','sobremesas-natal','simples','Pão de mel de travessa','Sobremesa de Natal',
    'Pão de mel de travessa para a ceia. Encomende com 5 dias de antecedência.',
    NULL, NULL, 'img/ovo_pdm_doce_de_leite_com_nozes.jpg', 'Edição de Natal', 'rosa', 'rosa', NULL, 5, 10, FALSE, 1),
-  ('natal-2026','sobremesas-natal','simples','Pavê rabanada','Sobremesa de Natal',
+  ('natal-2026','sobremesas-natal','simples','Pavê de rabanada','Sobremesa de Natal',
    'Pavê com sabor de rabanada. Encomende com 5 dias de antecedência.',
    NULL, NULL, 'img/ovo_casca-caramelo.jpg', 'Edição de Natal', 'rosa', 'rosa', NULL, 5, 10, FALSE, 2),
-  ('natal-2026','sobremesas-natal','simples','Pavê de cupuaçu com castanha-do-pará','Sobremesa de Natal',
+  ('natal-2026','sobremesas-natal','simples','Pavê de cupuaçu e castanha-do-pará','Sobremesa de Natal',
    'Pavê de cupuaçu com castanha-do-pará. Encomende com 5 dias de antecedência.',
    NULL, NULL, 'img/barra_cajutella.jpg', 'Edição de Natal', 'rosa', 'rosa', NULL, 5, 10, FALSE, 3),
 
@@ -371,6 +380,41 @@ SELECT * FROM (VALUES
 ) AS v(campanha, categoria_slug, tipo, nome, subtitulo, descricao, preco, preco_min, imagem_url, tag,
        tag_cor, cor_header, config, antecedencia_dias, limite_unidades, ativo, ordem)
 WHERE NOT EXISTS (SELECT 1 FROM produtos p WHERE p.campanha = v.campanha AND p.nome = v.nome);
+
+-- Descrições das sobremesas
+UPDATE produtos SET subtitulo = 'Aprox. 1,3 kg · serve 8 pessoas',
+  descricao = 'Mousse de doce de leite, massa de pão de mel e ganache de chocolate. A versão gelada e cremosa da nossa especialidade, para dividir com a família e os amigos.'
+  WHERE campanha = 'natal-2026' AND nome = 'Pão de mel de travessa';
+UPDATE produtos SET subtitulo = 'Aprox. 1,3 kg · serve 8 pessoas',
+  descricao = 'Creme de doce de leite, rabanada, torrada de brioche caramelizada e chantilly. Isso mesmo: um pavê de rabanada! Uma sobremesa que une dois ícones dos doces de Natal numa experiência que só a gente poderia te proporcionar.'
+  WHERE campanha = 'natal-2026' AND nome = 'Pavê de rabanada';
+UPDATE produtos SET subtitulo = 'Aprox. 1,3 kg · serve 8 pessoas',
+  descricao = 'Creme branco, castanha-do-pará, geleia de cupuaçu, biscoito champanhe e ganache de chocolate. O pavê em outro nível! A combinação que dá orgulho de ser brasileiro: a riqueza da castanha-do-pará com a leve acidez do cupuaçu, amarradas por um chocolate intenso feito na casa.'
+  WHERE campanha = 'natal-2026' AND nome = 'Pavê de cupuaçu e castanha-do-pará';
+
+-- Fotos de Natal
+UPDATE produtos p SET imagem_url = v.img
+FROM (VALUES
+  ('Caixa com 3 pães de mel',              'img/natal/card/caixa_3.jpg'),
+  ('Caixa com 6 pães de mel',              'img/natal/card/caixa_6.jpg'),
+  ('Caixa com 9 pães de mel',              'img/natal/card/caixa_9.jpg'),
+  ('Caixa com 15 pães de mel',             'img/natal/card/caixa_15.jpg'),
+  ('Pão de mel doce de leite com nozes',   'img/dln_quadrado.jpg'),
+  ('Pão de mel caramelo salgado',          'img/car_quadrado.jpg'),
+  ('Pão de mel Cajutella',                 'img/caju_quadrado.jpg'),
+  ('Pão de mel damasco',                   'img/natal/card/pao_de_mel_damasco.jpg'),
+  ('Pão de mel sem recheio',               'img/sr_quadrado.jpg'),
+  ('Pão de mel maracujá',                  'img/mar_quadrado.jpg'),
+  ('Pão de mel laranja',                   'img/lar_quadrado.jpg'),
+  ('Bolo de chocolate',                    'img/natal/card/bolo_chocolate.jpg'),
+  ('Bolo de pão de mel',                   'img/natal/card/bolo_pao_de_mel.jpg'),
+  ('Pão de mel de travessa',               'img/natal/card/pao_de_mel_travessa.jpg'),
+  ('Pavê de rabanada',                     'img/natal/card/pave_rabanada.jpg'),
+  ('Pavê de cupuaçu e castanha-do-pará',   'img/natal/card/pave_cupuacu_castanha.jpg'),
+  ('Barrinhas',                            'img/natal/card/barrinhas.jpg'),
+  ('Barra de chocolate recheada',          'img/barras_caramelo_cajutella.jpg')
+) AS v(nome, img)
+WHERE p.campanha = 'natal-2026' AND p.nome = v.nome;
 
 -- Datas de dezembro
 --   retirada: todos os dias, menos segunda
@@ -408,6 +452,12 @@ SELECT * FROM (VALUES
    'Sim. Fazemos poucas unidades de cada sabor neste Natal. Quando acabar, o produto aparece como esgotado no site.', 5, 'natal-2026'),
   ('Qual a validade dos pães de mel?',
    'Doce de leite com nozes, caramelo salgado, Cajutella, damasco e sem recheio: 12 dias. Maracujá e laranja: 7 dias.', 6, 'natal-2026'),
+  ('Até quando posso fazer meu pedido?',
+   'Recebemos pedidos de Natal até 18 de dezembro.', 2, 'natal-2026'),
+  ('Os produtos contêm glúten?',
+   'Nossos pães de mel contêm glúten. Se você tiver alguma restrição alimentar, fale com a gente antes de fazer o pedido.', 9, 'natal-2026'),
+  ('Posso alterar ou cancelar meu pedido?',
+   'Alterações são bem-vindas com antecedência. Fale com a gente pelo WhatsApp o quanto antes e faremos o possível para ajudar.', 10, 'natal-2026'),
   ('Como funciona a caixinha para presente?',
    'Você escolhe o tamanho (3, 6, 9 ou 15 pães de mel) e os sabores. O preço é R$ 11 por pão de mel mais R$ 5 da caixa.', 7, 'natal-2026'),
   ('Quais as formas de pagamento?',

@@ -26,7 +26,8 @@ const mimeTypes = {
 };
 
 const server = http.createServer((req, res) => {
-  const urlPath = req.url === '/' ? '/index.html' : req.url;
+  const pathname = decodeURIComponent(req.url.split('?')[0].split('#')[0]);
+  const urlPath = pathname === '/' ? '/index.html' : pathname;
   const filePath = path.join(__dirname, urlPath);
   const ext = path.extname(filePath).toLowerCase();
   const contentType = mimeTypes[ext] || 'application/octet-stream';

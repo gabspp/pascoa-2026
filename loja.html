@@ -11,7 +11,7 @@
         colors: {
           amarelo: '#ffcc1c', marrom: '#8c4820', 'marrom-dk': '#72381c',
           'marrom-xdk': '#3d1a08', verde: '#96cc70', rosa: '#ff4d79',
-          roxo: '#a890cc', cream: '#fdf8f0',
+          roxo: '#a890cc', cream: '#fdf8f0', ceia: '#7f0606', 'ceia-dk': '#5c0404', morro: '#662f1a',
         },
         fontFamily: { pipo: ['Pipo','Georgia','serif'], fig: ['FigGrotesk','system-ui','sans-serif'] }
       }}
@@ -120,7 +120,7 @@
 <div id="ov-checkout" class="overlay hidden-ov fixed inset-0 bg-marrom-xdk/80 z-50" ></div>
 
 <!-- ── MOBILE MENU ── -->
-<aside id="mobile-menu" class="mobile-menu closed fixed right-0 top-0 h-full w-72 bg-marrom-dk z-50 flex flex-col py-8 px-6">
+<aside id="mobile-menu" class="mobile-menu closed fixed right-0 top-0 h-full w-72 bg-ceia z-50 flex flex-col py-8 px-6">
   <div class="flex items-center justify-between mb-10">
     <img src="brand_assets/Santo-Favo-Logo-Amarelo-Horizontal.png" alt="Santo Favo" class="h-8 w-auto">
     <button onclick="closeMenu()" class="btn text-white p-2 rounded-xl hover:bg-white/10">
@@ -131,12 +131,12 @@
     <a href="index.html"       class="nav-link text-white/70 font-fig text-lg py-3 px-4 rounded-xl hover:bg-white/10">Início</a>
     <a href="loja.html"        class="nav-link text-amarelo font-fig text-lg py-3 px-4 rounded-xl bg-white/10">Loja</a>
     <a href="informacoes.html" class="nav-link text-white/70 font-fig text-lg py-3 px-4 rounded-xl hover:bg-white/10">Informações</a>
-    <a href="index.html#contato" class="nav-link text-white/70 font-fig text-lg py-3 px-4 rounded-xl hover:bg-white/10">Contato</a>
+    <a href="index.html#como-pedir" class="nav-link text-white/70 font-fig text-lg py-3 px-4 rounded-xl hover:bg-white/10">Como pedir</a>
   </nav>
 </aside>
 
 <!-- ── HEADER ── -->
-<header class="sticky top-0 z-30 bg-marrom-dk" style="box-shadow:0 2px 16px rgba(61,26,8,.4),0 1px 4px rgba(61,26,8,.3);">
+<header class="sticky top-0 z-30 bg-ceia">
   <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-4 flex items-center justify-between gap-4">
     <a href="index.html" class="flex-shrink-0">
       <img src="brand_assets/Santo-Favo-Logo-Amarelo-Horizontal.png" alt="Santo Favo" class="h-9 sm:h-10 w-auto">
@@ -163,31 +163,13 @@
   </div>
 </header>
 
-<!-- ── COLOR STRIPE ── -->
-<div class="h-[10px] flex w-full">
-  <div class="flex-1 bg-amarelo"></div>
-  <div class="flex-1 bg-rosa"></div>
-  <div class="flex-1 bg-roxo"></div>
-  <div class="flex-1 bg-verde"></div>
-  <div class="flex-1 bg-marrom"></div>
-  <div class="flex-1 bg-amarelo"></div>
-</div>
-
 <!-- ── MINI HERO ── -->
-<section class="relative bg-marrom-dk overflow-hidden py-10 sm:py-14 grain">
-  <!-- bg blobs -->
-  <div class="absolute inset-0 pointer-events-none" style="z-index:0;">
-    <div style="position:absolute;top:-40px;right:-60px;width:320px;height:320px;background:radial-gradient(circle,rgba(255,204,28,.12) 0%,transparent 70%);border-radius:50%;"></div>
-    <div style="position:absolute;bottom:-20px;left:-40px;width:240px;height:240px;background:radial-gradient(circle,rgba(255,77,121,.1) 0%,transparent 70%);border-radius:50%;"></div>
-    <!-- Floating geo shapes -->
-    <div class="float-icon" style="position:absolute;top:18px;right:18%;width:28px;height:28px;background:#ffcc1c;border-radius:50%;opacity:.5;animation-delay:.3s;"></div>
-    <div class="float-icon" style="position:absolute;bottom:22px;left:12%;width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-bottom:20px solid #ff4d79;opacity:.4;animation-delay:1.1s;"></div>
-    <div class="float-icon" style="position:absolute;top:30px;left:22%;width:18px;height:18px;background:#96cc70;transform:rotate(45deg);opacity:.45;animation-delay:.7s;"></div>
-  </div>
+<section class="relative bg-ceia overflow-hidden pt-9 pb-10 sm:py-14">
+  <img src="brand_assets/natal/flores-direita.svg" alt="" aria-hidden="true" class="absolute right-3 -bottom-1 w-24 sm:w-32 pointer-events-none">
   <div class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
-    <p class="font-fig text-amarelo/70 text-sm tracking-widest uppercase mb-2">Santo Favo · Natal 2026</p>
-    <h1 class="font-pipo font-bold text-white text-4xl sm:text-5xl mb-3">Nossa Loja</h1>
-    <p class="font-fig text-white/60 text-base sm:text-lg max-w-md">Ovos artesanais, pães de mel e caixas personalizadas. Tudo feito com mel e muito carinho.</p>
+    <h1 class="font-pipo font-bold text-amarelo text-4xl sm:text-5xl mb-3">Encomendas de Natal</h1>
+    <p class="font-fig text-cream/80 text-base sm:text-lg max-w-md pr-20 sm:pr-0">Caixinhas de pão de mel, sobremesas e bolos para presentear ou para a sua ceia.</p>
+    <p id="aviso-prazo" class="font-fig text-amarelo text-sm mt-4">Pedidos até 18 de dezembro.</p>
   </div>
 </section>
 
@@ -641,6 +623,7 @@ const S = {
   modalVar:   null,
   modalQty: 1,
   enderecoRetirada: 'Rua Arthur Bernardes, 26, loja B — Catete, Rio de Janeiro',
+  ultimoDiaPedidos: '2026-12-18',
 };
 
 // ── DATAS ────────────────────────────────────────────────────────────────────
@@ -712,6 +695,7 @@ async function loadData() {
     S.descontos  = descRes.data || [];
     S.datasAll   = datasRes.data || [];
     if (cfg('endereco_retirada')) S.enderecoRetirada = cfg('endereco_retirada');
+    S.ultimoDiaPedidos = cfg('ultimo_dia_pedidos') || '2026-12-18';
     iniciarLoja();
   } catch(e) {
     console.error(e);
@@ -728,6 +712,44 @@ function iniciarLoja() {
   document.getElementById('product-grid').classList.remove('hidden');
   updateCartBadge();
   processPendingAdd();
+  abrirLinkDireto();
+  verificarPrazo();
+}
+
+// Links da home: loja.html?cat=caixas ou loja.html?produto=Pavê rabanada
+function abrirLinkDireto() {
+  const q = new URLSearchParams(location.search);
+  const cat = q.get('cat'), nome = q.get('produto');
+  if (cat) {
+    const btn = document.querySelector(`.cat-btn[data-cat="${CSS.escape(cat)}"]`);
+    if (btn) { filterCat(cat, btn); btn.scrollIntoView({ inline: 'center', block: 'nearest' }); }
+  }
+  if (nome) {
+    const p = S.produtos.find(x => x.nome.toLowerCase() === nome.toLowerCase());
+    if (p) {
+      if (!cat) {
+        const btn = document.querySelector(`.cat-btn[data-cat="${CSS.escape(p.categoria_slug)}"]`);
+        if (btn) filterCat(p.categoria_slug, btn);
+      }
+      openProductModal(p.id);
+    }
+  }
+  if (cat || nome) history.replaceState(null, '', location.pathname);
+}
+
+// Prazo final de pedidos (configuracoes.ultimo_dia_pedidos, ex.: 2026-12-18)
+function pedidosEncerrados() {
+  return !!S.ultimoDiaPedidos && hojeMais(0) > S.ultimoDiaPedidos;
+}
+function verificarPrazo() {
+  const aviso = document.getElementById('aviso-prazo');
+  if (!aviso) return;
+  if (S.ultimoDiaPedidos) {
+    const d = new Date(S.ultimoDiaPedidos + 'T12:00:00');
+    aviso.textContent = pedidosEncerrados()
+      ? 'As encomendas de Natal estão encerradas. Obrigado pelo carinho!'
+      : `Pedidos até ${d.getDate()} de ${d.toLocaleString('pt-BR', { month: 'long' })}.`;
+  }
 }
 
 // Remove do carrinho itens que saíram do ar (ex.: produto desativado)
@@ -760,18 +782,18 @@ function useDemoData() {
       permite_entrega: dow >= 2 && dow <= 6, horario: (dia === 24 || dia === 31) ? 'até 12h' : null });
   }
   S.produtos = [
-    { id:'c3', categoria_slug:'caixas', tipo:'caixa', nome:'Caixa com 3 pães de mel', subtitulo:'Monte do seu jeito', descricao:'Escolha 3 pães de mel para presentear.', preco_min:38, imagem_url:'img/caixa_3_pdm.jpg', cor_header:'verde', config:{tamanho:3}, ativo:true },
-    { id:'c6', categoria_slug:'caixas', tipo:'caixa', nome:'Caixa com 6 pães de mel', subtitulo:'Monte do seu jeito', descricao:'Escolha 6 pães de mel.', preco_min:71, imagem_url:'img/caixa_9_pdm.jpg', tag:'Mais pedida', tag_cor:'verde', cor_header:'verde', config:{tamanho:6}, ativo:true },
-    { id:'a1', categoria_slug:'pao-de-mel-avulso', tipo:'avulso', nome:'Pão de mel doce de leite com nozes', subtitulo:'Validade: 12 dias', descricao:'Recheio de doce de leite e nozes.', preco:11, imagem_url:'img/ovo_pdm_doce_de_leite_com_nozes.jpg', cor_header:'amarelo', ativo:true },
-    { id:'a2', categoria_slug:'pao-de-mel-avulso', tipo:'avulso', nome:'Pão de mel caramelo salgado', subtitulo:'Validade: 12 dias', descricao:'Recheio de caramelo salgado.', preco:11, imagem_url:'img/ovo_pdm_caramelo.jpg', cor_header:'amarelo', ativo:true },
-    { id:'a3', categoria_slug:'pao-de-mel-avulso', tipo:'avulso', nome:'Pão de mel maracujá', subtitulo:'Validade: 7 dias', descricao:'Recheio de maracujá.', preco:11, imagem_url:'img/ovo_casca-caramelo.jpg', cor_header:'amarelo', ativo:true },
-    { id:'b1', categoria_slug:'bolos', tipo:'simples', nome:'Bolo de chocolate', subtitulo:'P (15 cm) ou G (25 cm)', descricao:'Bolo de chocolate Santo Favo.', imagem_url:'img/barra.jpg', cor_header:'marrom', ativo:true,
+    { id:'c3', categoria_slug:'caixas', tipo:'caixa', nome:'Caixa com 3 pães de mel', subtitulo:'Monte do seu jeito', descricao:'Escolha 3 pães de mel para presentear.', preco_min:38, imagem_url:'img/natal/card/caixa_3.jpg', cor_header:'verde', config:{tamanho:3}, ativo:true },
+    { id:'c6', categoria_slug:'caixas', tipo:'caixa', nome:'Caixa com 6 pães de mel', subtitulo:'Monte do seu jeito', descricao:'Escolha 6 pães de mel.', preco_min:71, imagem_url:'img/natal/card/caixa_6.jpg', tag:'Mais pedida', tag_cor:'verde', cor_header:'verde', config:{tamanho:6}, ativo:true },
+    { id:'a1', categoria_slug:'pao-de-mel-avulso', tipo:'avulso', nome:'Pão de mel doce de leite com nozes', subtitulo:'Validade: 12 dias', descricao:'Recheio de doce de leite e nozes.', preco:11, imagem_url:'img/dln_quadrado.jpg', cor_header:'amarelo', ativo:true },
+    { id:'a2', categoria_slug:'pao-de-mel-avulso', tipo:'avulso', nome:'Pão de mel caramelo salgado', subtitulo:'Validade: 12 dias', descricao:'Recheio de caramelo salgado.', preco:11, imagem_url:'img/car_quadrado.jpg', cor_header:'amarelo', ativo:true },
+    { id:'a3', categoria_slug:'pao-de-mel-avulso', tipo:'avulso', nome:'Pão de mel maracujá', subtitulo:'Validade: 7 dias', descricao:'Recheio de maracujá.', preco:11, imagem_url:'img/mar_quadrado.jpg', cor_header:'amarelo', ativo:true },
+    { id:'b1', categoria_slug:'bolos', tipo:'simples', nome:'Bolo de chocolate', subtitulo:'P (15 cm) ou G (25 cm)', descricao:'Bolo de chocolate Santo Favo.', imagem_url:'img/natal/card/bolo_chocolate.jpg', cor_header:'marrom', ativo:true,
       config:{ variacoes:[{nome:'P',descricao:'15 cm',preco:90},{nome:'G',descricao:'25 cm',preco:160}] } },
-    { id:'b2', categoria_slug:'bolos', tipo:'simples', nome:'Bolo de pão de mel', subtitulo:'P (15 cm) ou G (25 cm)', descricao:'Bolo de pão de mel Santo Favo.', imagem_url:'img/ovo_pdm_caramelo.jpg', cor_header:'amarelo', ativo:true,
+    { id:'b2', categoria_slug:'bolos', tipo:'simples', nome:'Bolo de pão de mel', subtitulo:'P (15 cm) ou G (25 cm)', descricao:'Bolo de pão de mel Santo Favo.', imagem_url:'img/natal/card/bolo_pao_de_mel.jpg', cor_header:'amarelo', ativo:true,
       config:{ variacoes:[{nome:'P',descricao:'15 cm',preco:95},{nome:'G',descricao:'25 cm',preco:170}] } },
-    { id:'s1', categoria_slug:'sobremesas-natal', tipo:'simples', nome:'Pavê rabanada', subtitulo:'Sobremesa de Natal', descricao:'Pavê com sabor de rabanada.', preco:150, imagem_url:'img/ovo_casca-caramelo.jpg', tag:'Edição de Natal', tag_cor:'rosa', cor_header:'rosa', antecedencia_dias:5, limite_unidades:10, ativo:true },
-    { id:'s2', categoria_slug:'sobremesas-natal', tipo:'simples', nome:'Pavê de cupuaçu com castanha-do-pará', subtitulo:'Sobremesa de Natal', descricao:'Pavê de cupuaçu com castanha-do-pará.', preco:150, imagem_url:'img/barra_cajutella.jpg', tag:'Edição de Natal', tag_cor:'rosa', cor_header:'rosa', antecedencia_dias:5, limite_unidades:10, ativo:true },
-    { id:'s3', categoria_slug:'sobremesas-natal', tipo:'simples', nome:'Pão de mel de travessa', subtitulo:'Sobremesa de Natal', descricao:'Pão de mel de travessa.', preco:140, imagem_url:'img/ovo_pdm_doce_de_leite_com_nozes.jpg', tag:'Edição de Natal', tag_cor:'rosa', cor_header:'rosa', antecedencia_dias:5, limite_unidades:10, ativo:true },
+    { id:'s1', categoria_slug:'sobremesas-natal', tipo:'simples', nome:'Pavê de rabanada', subtitulo:'Aprox. 1,3 kg · serve 8 pessoas', descricao:'Creme de doce de leite, rabanada, torrada de brioche caramelizada e chantilly. Isso mesmo: um pavê de rabanada! Uma sobremesa que une dois ícones dos doces de Natal numa experiência que só a gente poderia te proporcionar.', preco:150, imagem_url:'img/natal/card/pave_rabanada.jpg', tag:'Edição de Natal', tag_cor:'rosa', cor_header:'rosa', antecedencia_dias:5, limite_unidades:10, ativo:true },
+    { id:'s2', categoria_slug:'sobremesas-natal', tipo:'simples', nome:'Pavê de cupuaçu e castanha-do-pará', subtitulo:'Aprox. 1,3 kg · serve 8 pessoas', descricao:'Creme branco, castanha-do-pará, geleia de cupuaçu, biscoito champanhe e ganache de chocolate. O pavê em outro nível! A combinação que dá orgulho de ser brasileiro: a riqueza da castanha-do-pará com a leve acidez do cupuaçu, amarradas por um chocolate intenso feito na casa.', preco:150, imagem_url:'img/natal/card/pave_cupuacu_castanha.jpg', tag:'Edição de Natal', tag_cor:'rosa', cor_header:'rosa', antecedencia_dias:5, limite_unidades:10, ativo:true },
+    { id:'s3', categoria_slug:'sobremesas-natal', tipo:'simples', nome:'Pão de mel de travessa', subtitulo:'Aprox. 1,3 kg · serve 8 pessoas', descricao:'Mousse de doce de leite, massa de pão de mel e ganache de chocolate. A versão gelada e cremosa da nossa especialidade, para dividir com a família e os amigos.', preco:140, imagem_url:'img/natal/card/pao_de_mel_travessa.jpg', tag:'Edição de Natal', tag_cor:'rosa', cor_header:'rosa', antecedencia_dias:5, limite_unidades:10, ativo:true },
   ];
   S.estoque = { s1: 2, s2: 0, s3: 10 };
   iniciarLoja();
@@ -808,6 +830,7 @@ function buildCategoryBar() {
     const btn = document.createElement('button');
     btn.className = 'cat-btn flex-shrink-0 border-2 border-marrom/20 text-marrom-dk font-fig text-sm px-4 py-1.5 rounded-full';
     btn.textContent = cat.nome;
+    btn.dataset.cat = cat.slug;
     btn.onclick = () => filterCat(cat.slug, btn);
     bar.appendChild(btn);
   });
@@ -1233,6 +1256,11 @@ function updateBoxUI() {
 function addBoxToCart() {
   const tam = S.boxConfig.tamanho;
   const itens = Object.values(S.boxConfig.itens).filter(i => i.qtd > 0);
+  const escolhidos = itens.reduce((n, i) => n + i.qtd, 0);
+  if (escolhidos !== tam) {
+    showToast(`Escolha ${tam - escolhidos} ${tam - escolhidos === 1 ? 'pão de mel' : 'pães de mel'} para completar a caixa`, 'erro');
+    return;
+  }
   const precoItens = itens.reduce((s,i) => s + i.qtd * i.preco, 0);
   const precoTotal = EMBALAGEM_FEE + precoItens;
 
@@ -1353,7 +1381,7 @@ function renderCartSidebar() {
   updateCartFab();
 }
 
-const FAB_EGG_COLORS = ['amarelo','rosa','roxo','verde'];
+const FAB_EGG_COLORS = ['#d8211d','#ffcc1c','#037f52','#eb5f83'];
 // dx = horizontal offset from center; dy = vertical offset (more negative = higher up = more "behind")
 const FAB_EGG_POS = {
   1: [{dx:0,   dy:0,  s:13}],
@@ -1375,7 +1403,7 @@ function updateCartFab() {
     const top = 10 + dy;
     const span = document.createElement('span');
     span.style.cssText = `position:absolute;top:${top}px;left:calc(50% + ${dx}px);transform:translateX(-50%);z-index:${i+1};animation:eggPop .35s cubic-bezier(.34,1.56,.64,1) both;animation-delay:${i*40}ms;`;
-    span.innerHTML = `<img src="brand_assets/ovo_${FAB_EGG_COLORS[i % 4]}.png" style="width:${s}px;height:${s}px;object-fit:contain;display:block;">`;
+    span.innerHTML = `<span style="display:block;width:${s-2}px;height:${s-2}px;border-radius:50%;background:${FAB_EGG_COLORS[i % 4]};box-shadow:inset -2px -2px 0 rgba(0,0,0,.18);"></span>`;
     container.appendChild(span);
   });
 }
@@ -1391,6 +1419,7 @@ const CO_SUBTITLES = [
 ];
 
 function openCheckout() {
+  if (pedidosEncerrados()) { showToast('As encomendas de Natal estão encerradas.', 'erro'); return; }
   closeCart();
   S.checkoutStep = 1;
   renderCheckoutStep(1);
@@ -1751,6 +1780,8 @@ async function tratarErroFinalizar(e) {
   } else if (codigo === 'MODALIDADE_INVALIDA') {
     showToast('Escolha retirada ou entrega.', 'erro');
     S.checkoutStep = 2; coNext();
+  } else if (codigo === 'PEDIDOS_ENCERRADOS') {
+    showToast('As encomendas de Natal estão encerradas.', 'erro');
   } else if (codigo === 'SEM_PEDIDO' || codigo === 'PEDIDO_NAO_ENCONTRADO') {
     showToast('Seus dados não foram salvos. Preencha de novo, por favor.', 'erro');
     S.checkoutStep = 1; coNext();
