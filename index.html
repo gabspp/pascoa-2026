@@ -9,7 +9,7 @@
   <meta property="og:description" content="O melhor pedaço do Natal: caixinhas de pão de mel, sobremesas e bolos para encomendar.">
   <meta property="og:image" content="img/natal/caixas_todas.jpg">
   <meta name="theme-color" content="#7f0606">
-  <link rel="preload" as="image" href="img/natal/caixas_todas.jpg">
+  <link rel="preload" as="image" href="img/natal/caixas_todas.jpg" fetchpriority="high">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -65,21 +65,32 @@
 
     /* ── Faixa de mensagem ── */
     .faixa { height: var(--faixa); overflow: hidden; }
-    .faixa-trilho { display: flex; width: max-content; animation: faixa 48s linear infinite; }
-    .faixa:hover .faixa-trilho { animation-play-state: paused; }
+    .faixa-trilho { display: flex; width: max-content; animation: faixa var(--faixa-dur, 40s) linear infinite; will-change: transform; }
     @keyframes faixa { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
-    /* ── Hero ── */
-    .hero { height: calc(100svh - var(--hdr) - var(--faixa)); min-height: 520px; }
-    .hero-foto { position:absolute; inset:0; opacity:0; transition: opacity 1.4s ease; }
-    .hero-foto.ativa { opacity: 1; }
-    .hero-foto img { width:100%; height:100%; object-fit:cover; transform: scale(1.06); transition: transform 7s ease-out; }
-    .hero-foto.ativa img { transform: scale(1); }
-    .hero-indicador { height: 3px; flex: 1; background: rgba(253,248,240,.35); border-radius: 2px; overflow: hidden; }
-    .hero-indicador span { display:block; height:100%; width:100%; background:#ffcc1c; transform: scaleX(0); transform-origin: left; }
-    .hero-indicador.ativo span { animation: progresso 5.5s linear forwards; }
-    .hero-indicador.feito span { transform: scaleX(1); }
-    @keyframes progresso { to { transform: scaleX(1); } }
+    /* ── Hero: foto em cima, texto embaixo (lado a lado no computador) ── */
+    .hero { height: calc(100svh - var(--hdr) - var(--faixa)); min-height: 560px; display: flex; flex-direction: column; }
+    .hero-fotos { position: relative; flex: 1 1 auto; min-height: 0; }
+    .carrossel { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+    .carrossel::-webkit-scrollbar { display: none; }
+    .slide { flex: 0 0 100%; min-width: 0; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+    .slide img { width: 100%; height: 100%; object-fit: cover; object-position: center 55%; display: block; pointer-events: none; user-select: none; }
+    /* degradê curto só no pé da foto, emendando no vermelho do texto */
+    .hero-fotos::after { content: ""; position: absolute; inset: auto 0 0 0; height: 16%; pointer-events: none;
+                         background: linear-gradient(to top, #7f0606, rgba(127,6,6,0)); }
+    .hero-texto { flex: 0 0 auto; }
+    .ponto { width: 8px; height: 8px; border-radius: 999px; background: rgba(253,248,240,.4); transition: width .3s cubic-bezier(.2,.8,.2,1), background-color .2s ease; }
+    .ponto[aria-current="true"] { width: 26px; background: #ffcc1c; }
+    .seta { opacity: 0; transition: opacity .2s ease, transform .16s ease; }
+    .hero-fotos:hover .seta, .seta:focus-visible { opacity: 1; }
+    .seta:active { transform: scale(.94); }
+    @media (min-width: 1024px) {
+      .hero { flex-direction: row-reverse; }
+      .hero-fotos { flex: 0 0 56%; }
+      .hero-fotos::after { inset: 0 auto 0 0; width: 14%; height: auto;
+                           background: linear-gradient(to right, #7f0606, rgba(127,6,6,0)); }
+      .hero-texto { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; }
+    }
 
     /* ── Vitrine deslizante ── */
     .vitrine { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; cursor: grab; }
@@ -114,11 +125,11 @@
     .morro svg { position:absolute; inset:0; width:100%; height:100%; }
 
     @media (prefers-reduced-motion: reduce) {
-      .faixa { height: auto; }
+      .faixa { height: auto; padding: 6px 20px; }
       .faixa-trilho { animation: none; width: auto; }
-      .faixa-trilho > :last-child { display: none; }
-      .hero-foto, .hero-foto img { transition: none; transform: none; }
-      .hero-indicador.ativo span { animation: none; transform: scaleX(1); }
+      .faixa-trilho .faixa-msg { white-space: normal; padding: 0; }
+      .faixa-trilho .faixa-msg ~ .faixa-msg { display: none; }
+      .ponto { transition: none; }
       html { scroll-behavior: auto; }
     }
   </style>
@@ -126,10 +137,9 @@
 <body>
 
 <!-- ───────── FAIXA DE MENSAGEM ───────── -->
-<div class="faixa bg-marrom-xdk text-amarelo flex items-center" role="note">
-  <div class="faixa-trilho">
-    <p class="font-fig text-[13px] whitespace-nowrap px-6">Estamos a postos para produzir, com todo amor, as delícias que desde 2015 fazem parte das suas celebrações de fim de ano. Muito obrigado por nos dar esse presente! <span aria-hidden="true" class="mx-6">✿</span></p>
-    <p class="font-fig text-[13px] whitespace-nowrap px-6" aria-hidden="true">Estamos a postos para produzir, com todo amor, as delícias que desde 2015 fazem parte das suas celebrações de fim de ano. Muito obrigado por nos dar esse presente! <span class="mx-6">✿</span></p>
+<div class="faixa bg-marrom-xdk text-amarelo flex items-center" role="note" aria-label="Estamos a postos para produzir, com todo amor, as delícias que desde 2015 fazem parte das suas celebrações de fim de ano. Muito obrigado por nos dar esse presente!">
+  <div id="faixa-trilho" class="faixa-trilho" aria-hidden="true">
+    <p class="faixa-msg font-fig text-[13px] whitespace-nowrap pr-10">Estamos a postos para produzir, com todo amor, as delícias que desde 2015 fazem parte das suas celebrações de fim de ano. Muito obrigado por nos dar esse presente! <span class="ml-10">✿</span></p>
   </div>
 </div>
 
@@ -178,22 +188,28 @@
 <main>
 
 <!-- ───────── HERO ───────── -->
-<section class="hero relative overflow-hidden bg-ceia-dk" aria-label="Destaques de Natal">
-  <div id="hero-fotos" aria-hidden="true">
-    <div class="hero-foto ativa"><img src="img/natal/caixas_todas.jpg" alt=""></div>
-    <div class="hero-foto"><img src="img/natal/sobremesas_natal_trio.jpg" alt="" loading="lazy"></div>
-    <div class="hero-foto"><img src="img/natal/bolo_pao_de_mel.jpg" alt="" loading="lazy"></div>
-    <div class="hero-foto"><img src="img/natal/caixa_15.jpg" alt="" loading="lazy"></div>
-    <div class="hero-foto"><img src="img/natal/bolo_chocolate.jpg" alt="" loading="lazy"></div>
+<section class="hero bg-ceia" aria-label="Destaques de Natal">
+  <div class="hero-fotos">
+    <div id="carrossel" class="carrossel" tabindex="0" aria-roledescription="carrossel" aria-label="Fotos dos produtos de Natal">
+      <div class="slide" role="group" aria-roledescription="foto" aria-label="1 de 5"><img src="img/natal/caixas_todas.jpg" alt="Caixinhas de pão de mel de Natal" draggable="false"></div>
+      <div class="slide" role="group" aria-roledescription="foto" aria-label="2 de 5"><img src="img/natal/sobremesas_natal_trio.jpg" alt="As três sobremesas de travessa de Natal" loading="lazy" draggable="false"></div>
+      <div class="slide" role="group" aria-roledescription="foto" aria-label="3 de 5"><img src="img/natal/bolo_pao_de_mel.jpg" alt="Bolo de pão de mel" loading="lazy" draggable="false"></div>
+      <div class="slide" role="group" aria-roledescription="foto" aria-label="4 de 5"><img src="img/natal/caixa_15.jpg" alt="Caixa com 15 pães de mel" loading="lazy" draggable="false"></div>
+      <div class="slide" role="group" aria-roledescription="foto" aria-label="5 de 5"><img src="img/natal/bolo_chocolate.jpg" alt="Bolo de chocolate" loading="lazy" draggable="false"></div>
+    </div>
+    <button type="button" class="seta btn hidden lg:flex absolute left-6 top-1/2 -translate-y-1/2 w-11 h-11 items-center justify-center rounded-full bg-cream/90 text-marrom-xdk z-10" onclick="heroIr(-1)" aria-label="Foto anterior">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <button type="button" class="seta btn hidden lg:flex absolute right-6 top-1/2 -translate-y-1/2 w-11 h-11 items-center justify-center rounded-full bg-cream/90 text-marrom-xdk z-10" onclick="heroIr(1)" aria-label="Próxima foto">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
   </div>
-  <div class="absolute inset-0" style="background:linear-gradient(to top, rgba(48,3,3,.96) 0%, rgba(64,4,4,.82) 34%, rgba(80,4,4,.35) 62%, rgba(80,4,4,0) 80%);"></div>
-  <div class="absolute inset-0 hidden lg:block" style="background:linear-gradient(to right, rgba(48,3,3,.88) 0%, rgba(64,4,4,.55) 45%, rgba(64,4,4,0) 75%);"></div>
 
-  <div class="relative h-full max-w-6xl mx-auto px-5 sm:px-8 flex flex-col justify-end pb-8 sm:pb-14">
-    <h1 class="font-pipo font-bold text-amarelo text-[3.25rem] sm:text-7xl lg:text-8xl max-w-[11ch]">O melhor pedaço do Natal</h1>
-    <p class="font-fig text-cream text-lg sm:text-xl mt-4 max-w-[30ch]">Presenteie ou leve para casa as delícias que só o Santo Favo faz.</p>
-    <a href="loja.html" class="btn self-start mt-7 bg-amarelo text-marrom-xdk font-pipo font-bold text-lg py-4 px-7 rounded-2xl">Faça o seu pedido</a>
-    <div id="hero-indicadores" class="flex gap-1.5 mt-8 max-w-xs" aria-hidden="true"></div>
+  <div class="hero-texto px-5 sm:px-8 lg:px-14 pt-2 pb-7 lg:py-12">
+    <div id="hero-pontos" class="flex items-center gap-1.5 mb-5 lg:mb-8 lg:order-last lg:mt-10" role="tablist" aria-label="Escolher foto"></div>
+    <h1 class="font-pipo font-bold text-amarelo text-[2.6rem] sm:text-6xl lg:text-7xl max-w-[12ch]">O melhor pedaço do Natal</h1>
+    <p class="font-fig text-cream text-[17px] sm:text-xl mt-3 max-w-[32ch]">Presenteie ou leve para casa as delícias que só o Santo Favo faz.</p>
+    <a href="loja.html" class="btn self-start inline-flex mt-5 lg:mt-8 bg-amarelo text-marrom-xdk font-pipo font-bold text-lg py-3.5 px-7 rounded-2xl">Faça o seu pedido</a>
   </div>
 </section>
 
@@ -380,6 +396,25 @@ window.addEventListener('resize', medirCabecalho);
 
 const reduzMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// ── Faixa: repete a mensagem até cobrir a tela, para rolar sem parar e sem vão ──
+(function faixa() {
+  const trilho = document.getElementById('faixa-trilho');
+  const modelo = trilho.querySelector('.faixa-msg').cloneNode(true);
+  function montar() {
+    if (reduzMovimento) return;
+    trilho.innerHTML = '';
+    trilho.appendChild(modelo.cloneNode(true));
+    const largura = trilho.firstElementChild.offsetWidth || 900;
+    const porMetade = Math.max(1, Math.ceil(window.innerWidth / largura));
+    for (let i = 1; i < porMetade * 2; i++) trilho.appendChild(modelo.cloneNode(true));
+    // mesma velocidade em qualquer tela (~45 px por segundo)
+    trilho.style.setProperty('--faixa-dur', ((largura * porMetade) / 45).toFixed(1) + 's');
+  }
+  montar();
+  document.fonts && document.fonts.ready.then(montar);
+  let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(montar, 150); });
+})();
+
 // ── Menu ──
 function abrirMenu() {
   document.getElementById('menu').classList.replace('fechado', 'aberto');
@@ -391,28 +426,65 @@ function fecharMenu() {
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharMenu(); });
 
-// ── Hero: fotos que se alternam ──
-(function hero() {
-  const fotos = [...document.querySelectorAll('.hero-foto')];
-  const box = document.getElementById('hero-indicadores');
-  const marcas = fotos.map(() => {
-    const d = document.createElement('div'); d.className = 'hero-indicador'; d.innerHTML = '<span></span>';
-    box.appendChild(d); return d;
+// ── Hero: passa sozinho, e o cliente também pode arrastar ou tocar nos pontos ──
+const carrossel = document.getElementById('carrossel');
+const slides = [...carrossel.children];
+const pontos = slides.map((_, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'ponto btn'; b.setAttribute('role', 'tab');
+  b.setAttribute('aria-label', `Foto ${i + 1} de ${slides.length}`);
+  b.addEventListener('click', () => { heroMostrar(i); heroPausar(); });
+  document.getElementById('hero-pontos').appendChild(b);
+  return b;
+});
+let heroAtual = 0, heroPausadoAte = 0;
+function heroMostrar(i, suave = true) {
+  heroAtual = (i + slides.length) % slides.length;
+  carrossel.scrollTo({ left: heroAtual * carrossel.clientWidth, behavior: suave && !reduzMovimento ? 'smooth' : 'auto' });
+  marcarPonto();
+}
+function heroIr(delta) { heroMostrar(heroAtual + delta); heroPausar(); }
+function heroPausar(ms = 9000) { heroPausadoAte = Date.now() + ms; }
+function marcarPonto() { pontos.forEach((p, k) => p.setAttribute('aria-current', k === heroAtual ? 'true' : 'false')); }
+// acompanha quando o cliente arrasta com o dedo
+let fimRolagem;
+carrossel.addEventListener('scroll', () => {
+  clearTimeout(fimRolagem);
+  fimRolagem = setTimeout(() => {
+    const i = Math.round(carrossel.scrollLeft / carrossel.clientWidth);
+    if (i !== heroAtual) { heroAtual = i; marcarPonto(); }
+  }, 80);
+}, { passive: true });
+['pointerdown', 'touchstart', 'wheel'].forEach(ev => carrossel.addEventListener(ev, () => heroPausar(), { passive: true }));
+carrossel.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') { e.preventDefault(); heroIr(1); }
+  if (e.key === 'ArrowLeft')  { e.preventDefault(); heroIr(-1); }
+});
+// arrastar com o mouse no computador
+(() => {
+  let ativo = false, x0 = 0, s0 = 0;
+  carrossel.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse') return;
+    ativo = true; x0 = e.clientX; s0 = carrossel.scrollLeft;
+    carrossel.style.scrollSnapType = 'none'; carrossel.style.cursor = 'grabbing';
   });
-  let atual = 0;
-  function mostrar(i) {
-    fotos.forEach((f, k) => f.classList.toggle('ativa', k === i));
-    marcas.forEach((m, k) => {
-      m.classList.remove('ativo', 'feito');
-      if (k < i) m.classList.add('feito');
-    });
-    void marcas[i].offsetWidth;            // reinicia a barra de progresso
-    marcas[i].classList.add('ativo');
-  }
-  mostrar(0);
-  if (reduzMovimento) return;
-  setInterval(() => { atual = (atual + 1) % fotos.length; mostrar(atual); }, 5500);
+  window.addEventListener('pointermove', e => { if (ativo) carrossel.scrollLeft = s0 - (e.clientX - x0); });
+  window.addEventListener('pointerup', e => {
+    if (!ativo) return; ativo = false; carrossel.style.cursor = '';
+    const dx = e.clientX - x0, w = carrossel.clientWidth;
+    const alvo = Math.abs(dx) > w * 0.15 ? heroAtual + (dx < 0 ? 1 : -1) : heroAtual;
+    carrossel.style.scrollSnapType = '';
+    heroMostrar(Math.max(0, Math.min(slides.length - 1, alvo)));
+  });
 })();
+window.addEventListener('resize', () => heroMostrar(heroAtual, false));
+marcarPonto();
+if (!reduzMovimento) {
+  setInterval(() => {
+    if (Date.now() < heroPausadoAte || document.hidden) return;
+    heroMostrar(heroAtual + 1);
+  }, 5500);
+}
 
 // ── Vitrines: deslizam sozinhas e aceitam arrastar/deslizar ──
 document.querySelectorAll('[data-vitrine]').forEach(vitrine => {
