@@ -296,7 +296,7 @@
 
         <!-- Tamanhos (bolos) -->
         <div id="modal-variacoes-wrap" class="hidden mb-5">
-          <p class="font-fig text-marrom-dk/70 text-sm mb-2">Escolha o tamanho</p>
+          <p id="modal-variacoes-rotulo" class="font-fig text-marrom-dk/70 text-sm mb-2">Escolha o tamanho</p>
           <div id="modal-variacoes" class="grid grid-cols-2 gap-2"></div>
         </div>
 
@@ -659,6 +659,10 @@ function qtdNoCarrinho(produtoId) {
   return S.carrinho.filter(i => i.tipo !== 'caixa' && i.produto_id === produtoId)
                    .reduce((s, i) => s + i.quantidade, 0);
 }
+// "Escolha o tamanho" (bolos) ou o rótulo do cadastro, ex.: "Escolha o sabor" (barrinhas)
+function rotuloVariacao(p) {
+  return (p && p.config && p.config.rotulo) || 'Escolha o tamanho';
+}
 function variacoesDe(p) {
   const v = p && p.config && p.config.variacoes;
   return Array.isArray(v) && v.length ? v : null;
@@ -763,9 +767,10 @@ function limparCarrinhoAntigo() {
 function useDemoData() {
   S.categorias = [
     { slug:'caixas',            nome:'Caixinhas para presente', ordem:1 },
-    { slug:'pao-de-mel-avulso', nome:'Pães de mel avulsos',     ordem:2 },
+    { slug:'sobremesas-natal',  nome:'Sobremesas de Natal',     ordem:2 },
     { slug:'bolos',             nome:'Bolos',                   ordem:3 },
-    { slug:'sobremesas-natal',  nome:'Sobremesas de Natal',     ordem:4 },
+    { slug:'pao-de-mel-avulso', nome:'Pães de mel',             ordem:4 },
+    { slug:'do-cardapio',       nome:'Outras delícias',         ordem:5 },
   ];
   S.descontos = [
     { qtd_min:1,   qtd_max:24,  preco_unitario:11.00 },
@@ -795,6 +800,16 @@ function useDemoData() {
     { id:'s2', categoria_slug:'sobremesas-natal', tipo:'simples', nome:'Pavê de cupuaçu e castanha-do-pará', subtitulo:'Aprox. 1,3 kg · serve 8 pessoas', descricao:'Creme branco, castanha-do-pará, geleia de cupuaçu, biscoito champanhe e ganache de chocolate. O pavê em outro nível! A combinação que dá orgulho de ser brasileiro: a riqueza da castanha-do-pará com a leve acidez do cupuaçu, amarradas por um chocolate intenso feito na casa.', preco:150, imagem_url:'img/natal/card/pave_cupuacu_castanha.jpg', tag:'Edição de Natal', tag_cor:'rosa', cor_header:'rosa', antecedencia_dias:5, limite_unidades:10, ativo:true },
     { id:'s3', categoria_slug:'sobremesas-natal', tipo:'simples', nome:'Pão de mel de travessa', subtitulo:'Aprox. 1,3 kg · serve 8 pessoas', descricao:'Mousse de doce de leite, massa de pão de mel e ganache de chocolate. A versão gelada e cremosa da nossa especialidade, para dividir com a família e os amigos.', preco:140, imagem_url:'img/natal/card/pao_de_mel_travessa.jpg', tag:'Edição de Natal', tag_cor:'rosa', cor_header:'rosa', antecedencia_dias:5, limite_unidades:10, ativo:true },
   ];
+  S.produtos.push(
+    { id:'d1', categoria_slug:'do-cardapio', tipo:'simples', nome:'Crocante de pão de mel', subtitulo:'Do cardápio', descricao:'Crocante de pão de mel.', preco:26, imagem_url:'img/barra.jpg', cor_header:'amarelo', ativo:true },
+    { id:'d2', categoria_slug:'do-cardapio', tipo:'simples', nome:'Barrinha', subtitulo:'4 sabores · escolha o seu', descricao:'Barrinhas de chocolate Santo Favo.', preco:22, imagem_url:'img/natal/card/barrinhas.jpg', cor_header:'verde', ativo:true,
+      config:{ rotulo:'Escolha o sabor', variacoes:[
+        {nome:'Fudge e framboesa', preco:22},
+        {nome:'Amendoim', preco:22},
+        {nome:'Doce de leite, queijo e ameixa', preco:22, imagem:'img/natal/card/barrinha_queijo_ameixa_cortada.jpg'},
+        {nome:'Avelã, café e banana', preco:22, imagem:'img/natal/card/barrinha_avela_cortada.jpg'} ] } },
+    { id:'d3', categoria_slug:'do-cardapio', tipo:'simples', nome:'Barra de chocolate recheada de caramelo salgado', subtitulo:'Do cardápio', descricao:'Barra de chocolate recheada de caramelo salgado.', preco:55, imagem_url:'img/barra_caramelo.jpg', cor_header:'marrom', ativo:true },
+  );
   S.estoque = { s1: 2, s2: 0, s3: 10 };
   iniciarLoja();
 }
@@ -848,7 +863,7 @@ const HEADER_COLORS = { amarelo: '#ffcc1c', rosa: '#ff4d79', roxo: '#a890cc', ve
 const TAG_COLORS    = { verde: '#96cc70', rosa: '#ff4d79', roxo: '#a890cc', amarelo: '#ffcc1c' };
 
 // Ordem das categorias na view "Todos"
-const CAT_ORDER = ['sobremesas-natal','caixas','pao-de-mel-avulso','bolos','do-cardapio'];
+const CAT_ORDER = ['caixas','sobremesas-natal','bolos','pao-de-mel-avulso','do-cardapio'];
 
 function renderGrid() {
   const grid  = document.getElementById('product-grid');
@@ -900,7 +915,10 @@ function makeCard(p) {
   let precoStr = '';
   if (p.tipo === 'caixa')       precoStr = `A partir de <strong>${fmt(p.preco_min)}</strong>`;
   else if (p.tipo === 'avulso') precoStr = `<strong>${fmt(p.is_especial_mes ? p.preco : precoAvulso)}</strong> <span style="font-size:11px;opacity:.5">/ un.</span>`;
-  else if (vars)                precoStr = `A partir de <strong>${fmt(Math.min(...vars.map(v => +v.preco)))}</strong>`;
+  else if (vars) {
+    const precos = vars.map(v => +v.preco), min = Math.min(...precos);
+    precoStr = (Math.max(...precos) > min ? 'A partir de ' : '') + `<strong>${fmt(min)}</strong>`;
+  }
   else                          precoStr = `<strong>${fmt(p.preco)}</strong>`;
 
   const tagHtml = p.tag
@@ -1074,18 +1092,21 @@ function openProductModal(produtoId) {
   const varBox  = document.getElementById('modal-variacoes');
   varBox.innerHTML = '';
   varWrap.classList.toggle('hidden', !vars);
+  document.getElementById('modal-variacoes-rotulo').textContent = rotuloVariacao(p);
+  varBox.className = vars && vars.length > 2 ? 'grid grid-cols-1 sm:grid-cols-2 gap-2' : 'grid grid-cols-2 gap-2';
   if (vars) {
     vars.forEach((v, idx) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'var-btn btn border-2 border-marrom/15 rounded-xl px-3 py-2.5 text-left';
       b.style.transition = 'border-color .15s ease, background .15s ease';
-      b.innerHTML = `<p class="font-pipo font-bold text-marrom-dk text-sm">${v.nome} · ${v.descricao || ''}</p>
+      b.innerHTML = `<p class="font-pipo font-bold text-marrom-dk text-sm">${v.nome}${v.descricao ? ' · ' + v.descricao : ''}</p>
         <p class="font-fig text-marrom-dk/60 text-xs">${fmt(+v.preco)}</p>`;
       b.onclick = () => {
         S.modalVar = v;
         varBox.querySelectorAll('.var-btn').forEach(x => { x.style.background=''; x.style.borderColor=''; });
         b.style.background = '#ffcc1c33'; b.style.borderColor = '#ffcc1c';
+        document.getElementById('modal-img').src = v.imagem || p.imagem_url || 'https://placehold.co/600x400';
         updateModalPrice();
       };
       varBox.appendChild(b);
@@ -1146,7 +1167,8 @@ function updateModalPrice() {
     const nextEl = document.getElementById('modal-discount-next');
     if (nextEl) nextEl.textContent = nextTier ? `Mais ${nextTier.qtd_min - totalQtd} unid. para ${fmt(+nextTier.preco_unitario)}/un.` : '';
   }
-  const semTamanho = variacoesDe(p) && !S.modalVar;
+  const vv = variacoesDe(p);
+  const semTamanho = vv && !S.modalVar && new Set(vv.map(v => +v.preco)).size > 1;
   document.getElementById('modal-preco').textContent =
     (semTamanho ? 'A partir de ' : '') + fmt(precoModalUnit() * S.modalQty);
 }
@@ -1167,7 +1189,7 @@ function addModalToCart() {
   const p = S.modalProduto;
   if (!p) return;
   const vars = variacoesDe(p);
-  if (vars && !S.modalVar) { showToast('Escolha o tamanho', 'erro'); return; }
+  if (vars && !S.modalVar) { showToast(rotuloVariacao(p), 'erro'); return; }
   if (qtdNoCarrinho(p.id) + S.modalQty > restante(p.id)) {
     showToast(`Só restam ${restante(p.id)} unidades deste produto`, 'info'); return;
   }
@@ -1176,13 +1198,13 @@ function addModalToCart() {
   addToCart({
     tipo: p.tipo === 'avulso' ? 'avulso' : 'produto',
     produto_id: p.id,
-    nome: v ? `${p.nome} ${v.nome} (${v.descricao})` : p.nome,
+    nome: !v ? p.nome : (v.descricao ? `${p.nome} ${v.nome} (${v.descricao})` : `${p.nome} – ${v.nome}`),
     variacao: v ? v.nome : null,
     quantidade: S.modalQty,
     is_especial_mes: p.is_especial_mes || false,
     preco_unitario: +precoUnit,
     preco_total: +(precoUnit * S.modalQty).toFixed(2),
-    imagem_url: p.imagem_url,
+    imagem_url: (v && v.imagem) || p.imagem_url,
   });
   closeModal();
   renderGrid(); // atualiza selos de desconto e estoque
