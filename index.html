@@ -84,12 +84,20 @@
     .seta { opacity: 0; transition: opacity .2s ease, transform .16s ease; }
     .hero-fotos:hover .seta, .seta:focus-visible { opacity: 1; }
     .seta:active { transform: scale(.94); }
+    .hero-quadro { position: relative; flex: 1 1 auto; min-height: 0; display: flex; }
+    .hero-quadro .flor { display: none; }
     @media (min-width: 1024px) {
-      .hero { flex-direction: row-reverse; }
-      .hero-fotos { flex: 0 0 56%; }
-      .hero-fotos::after { inset: 0 auto 0 0; width: 14%; height: auto;
-                           background: linear-gradient(to right, #7f0606, rgba(127,6,6,0)); }
-      .hero-texto { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; }
+      /* foto numa janela em arco, como a cúpula do cartaz, com as flores em pé na base */
+      .hero { flex-direction: row-reverse; align-items: center; justify-content: center;
+              gap: clamp(40px, 5vw, 96px); padding: 44px max(5vw, 40px) 52px; }
+      .hero-quadro { flex: 0 0 auto; height: 100%; }
+      .hero-fotos { height: 100%; aspect-ratio: 4 / 5; flex: 0 0 auto;
+                    border-radius: 999px 999px 28px 28px; overflow: hidden; background: #5c0404; }
+      .hero-fotos::after { display: none; }
+      .hero-quadro .flor { display: block; position: absolute; bottom: -10px; pointer-events: none; }
+      .hero-quadro .flor-esq { left: -58px; height: 30%; }
+      .hero-quadro .flor-dir { right: -46px; height: 24%; }
+      .hero-texto { flex: 0 1 520px; display: flex; flex-direction: column; justify-content: center; padding: 0; }
     }
 
     /* ── Vitrine deslizante ── */
@@ -189,6 +197,7 @@
 
 <!-- ───────── HERO ───────── -->
 <section class="hero bg-ceia" aria-label="Destaques de Natal">
+  <div class="hero-quadro">
   <div class="hero-fotos">
     <div id="carrossel" class="carrossel" tabindex="0" aria-roledescription="carrossel" aria-label="Fotos dos produtos de Natal">
       <div class="slide" role="group" aria-roledescription="foto" aria-label="1 de 5"><img src="img/natal/caixas_todas.jpg" alt="Caixinhas de pão de mel de Natal" draggable="false"></div>
@@ -197,19 +206,22 @@
       <div class="slide" role="group" aria-roledescription="foto" aria-label="4 de 5"><img src="img/natal/caixa_15.jpg" alt="Caixa com 15 pães de mel" loading="lazy" draggable="false"></div>
       <div class="slide" role="group" aria-roledescription="foto" aria-label="5 de 5"><img src="img/natal/bolo_chocolate.jpg" alt="Bolo de chocolate" loading="lazy" draggable="false"></div>
     </div>
-    <button type="button" class="seta btn hidden lg:flex absolute left-6 top-1/2 -translate-y-1/2 w-11 h-11 items-center justify-center rounded-full bg-cream/90 text-marrom-xdk z-10" onclick="heroIr(-1)" aria-label="Foto anterior">
+    <button type="button" class="seta btn hidden lg:flex absolute left-4 top-[58%] -translate-y-1/2 w-11 h-11 items-center justify-center rounded-full bg-cream/90 text-marrom-xdk z-10" onclick="heroIr(-1)" aria-label="Foto anterior">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
     </button>
-    <button type="button" class="seta btn hidden lg:flex absolute right-6 top-1/2 -translate-y-1/2 w-11 h-11 items-center justify-center rounded-full bg-cream/90 text-marrom-xdk z-10" onclick="heroIr(1)" aria-label="Próxima foto">
+    <button type="button" class="seta btn hidden lg:flex absolute right-4 top-[58%] -translate-y-1/2 w-11 h-11 items-center justify-center rounded-full bg-cream/90 text-marrom-xdk z-10" onclick="heroIr(1)" aria-label="Próxima foto">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
     </button>
   </div>
+  <img src="brand_assets/natal/flores-esquerda.svg" alt="" aria-hidden="true" class="flor flor-esq">
+  <img src="brand_assets/natal/flor-lilas.svg" alt="" aria-hidden="true" class="flor flor-dir">
+  </div>
 
-  <div class="hero-texto px-5 sm:px-8 lg:px-14 pt-2 pb-7 lg:py-12">
-    <div id="hero-pontos" class="flex items-center gap-1.5 mb-5 lg:mb-8 lg:order-last lg:mt-10" role="tablist" aria-label="Escolher foto"></div>
-    <h1 class="font-pipo font-bold text-amarelo text-[2.6rem] sm:text-6xl lg:text-7xl max-w-[12ch]">O melhor pedaço do Natal</h1>
+  <div class="hero-texto px-5 sm:px-8 pt-2 pb-7">
+    <div id="hero-pontos" class="flex items-center gap-1.5 mb-5 lg:mb-0 lg:order-last lg:mt-9" role="tablist" aria-label="Escolher foto"></div>
+    <h1 class="font-pipo font-bold text-amarelo text-[2.6rem] sm:text-6xl lg:text-[4rem] xl:text-[4.5rem] max-w-[12ch]">O melhor pedaço do Natal</h1>
     <p class="font-fig text-cream text-[17px] sm:text-xl mt-3 max-w-[32ch]">Presenteie ou leve para casa as delícias que só o Santo Favo faz.</p>
-    <a href="loja.html" class="btn self-start inline-flex mt-5 lg:mt-8 bg-amarelo text-marrom-xdk font-pipo font-bold text-lg py-3.5 px-7 rounded-2xl">Faça o seu pedido</a>
+    <a href="loja.html" class="btn self-start inline-flex mt-5 lg:mt-7 bg-amarelo text-marrom-xdk font-pipo font-bold text-lg py-3.5 px-7 rounded-2xl">Faça o seu pedido</a>
   </div>
 </section>
 
