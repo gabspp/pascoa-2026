@@ -201,7 +201,7 @@
   </div>
 
   <!-- Product grid -->
-  <div id="product-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+  <div id="product-grid" class="hidden grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5"></div>
 
   <!-- Empty category -->
   <div id="grid-empty" class="hidden text-center py-16">
@@ -287,8 +287,8 @@
           </button>
         </div>
         <!-- image -->
-        <div id="modal-img-wrap" class="relative rounded-2xl overflow-hidden mb-5" style="height:280px;background:#f5ede0;">
-          <img id="modal-img" src="" alt="" class="w-full h-full" style="object-fit:contain;padding:12px;">
+        <div id="modal-img-wrap" class="relative rounded-2xl overflow-hidden mb-5" style="height:min(50vh,440px);background:#f5ede0;">
+          <img id="modal-img" src="" alt="" class="w-full h-full" style="object-fit:contain;">
           <span id="modal-tag" class="hidden absolute top-3 left-3 font-fig text-xs font-semibold px-3 py-1 rounded-full text-white"></span>
         </div>
         <!-- desc -->
@@ -659,6 +659,10 @@ function qtdNoCarrinho(produtoId) {
   return S.carrinho.filter(i => i.tipo !== 'caixa' && i.produto_id === produtoId)
                    .reduce((s, i) => s + i.quantidade, 0);
 }
+// Foto inteira para a janela do produto (o card usa o recorte quadrado em imagem_url)
+function fotoCompleta(p) {
+  return (p && p.config && p.config.foto) || (p && p.imagem_url) || 'https://placehold.co/600x400';
+}
 // "Escolha o tamanho" (bolos) ou o rótulo do cadastro, ex.: "Escolha o sabor" (barrinhas)
 function rotuloVariacao(p) {
   return (p && p.config && p.config.rotulo) || 'Escolha o tamanho';
@@ -787,28 +791,28 @@ function useDemoData() {
       permite_entrega: dow >= 2 && dow <= 6, horario: (dia === 24 || dia === 31) ? 'até 12h' : null });
   }
   S.produtos = [
-    { id:'c3', categoria_slug:'caixas', tipo:'caixa', nome:'Caixa com 3 pães de mel', subtitulo:'Monte do seu jeito', descricao:'Escolha 3 pães de mel para presentear.', preco_min:38, imagem_url:'img/natal/card/caixa_3.jpg', cor_header:'verde', config:{tamanho:3}, ativo:true },
-    { id:'c6', categoria_slug:'caixas', tipo:'caixa', nome:'Caixa com 6 pães de mel', subtitulo:'Monte do seu jeito', descricao:'Escolha 6 pães de mel.', preco_min:71, imagem_url:'img/natal/card/caixa_6_adesivo.jpg', tag:'Mais pedida', tag_cor:'verde', cor_header:'verde', config:{tamanho:6}, ativo:true },
+    { id:'c3', categoria_slug:'caixas', tipo:'caixa', nome:'Caixa com 3 pães de mel', subtitulo:'Monte do seu jeito', descricao:'Escolha 3 pães de mel para presentear.', preco_min:38, imagem_url:'img/natal/quadrado/caixa_3.jpg', cor_header:'verde', config:{tamanho:3, foto:'img/natal/card/caixa_3.jpg'}, ativo:true },
+    { id:'c6', categoria_slug:'caixas', tipo:'caixa', nome:'Caixa com 6 pães de mel', subtitulo:'Monte do seu jeito', descricao:'Escolha 6 pães de mel.', preco_min:71, imagem_url:'img/natal/quadrado/caixa_6_adesivo.jpg', tag:'Mais pedida', tag_cor:'verde', cor_header:'verde', config:{tamanho:6, foto:'img/natal/card/caixa_6_adesivo.jpg'}, ativo:true },
     { id:'a1', categoria_slug:'pao-de-mel-avulso', tipo:'avulso', nome:'Pão de mel doce de leite com nozes', subtitulo:'Validade: 12 dias', descricao:'Recheio de doce de leite e nozes.', preco:11, imagem_url:'img/dln_quadrado.jpg', cor_header:'amarelo', ativo:true },
     { id:'a2', categoria_slug:'pao-de-mel-avulso', tipo:'avulso', nome:'Pão de mel caramelo salgado', subtitulo:'Validade: 12 dias', descricao:'Recheio de caramelo salgado.', preco:11, imagem_url:'img/car_quadrado.jpg', cor_header:'amarelo', ativo:true },
     { id:'a3', categoria_slug:'pao-de-mel-avulso', tipo:'avulso', nome:'Pão de mel maracujá', subtitulo:'Validade: 7 dias', descricao:'Recheio de maracujá.', preco:11, imagem_url:'img/mar_quadrado.jpg', cor_header:'amarelo', ativo:true },
-    { id:'b1', categoria_slug:'bolos', tipo:'simples', nome:'Bolo de chocolate', subtitulo:'P (15 cm) ou G (25 cm)', descricao:'Bolo de chocolate Santo Favo.', imagem_url:'img/natal/card/bolo_chocolate.jpg', cor_header:'marrom', ativo:true,
-      config:{ variacoes:[{nome:'P',descricao:'15 cm',preco:90},{nome:'G',descricao:'25 cm',preco:160}] } },
-    { id:'b2', categoria_slug:'bolos', tipo:'simples', nome:'Bolo de pão de mel', subtitulo:'P (15 cm) ou G (25 cm)', descricao:'Bolo de pão de mel Santo Favo.', imagem_url:'img/natal/card/bolo_pao_de_mel.jpg', cor_header:'amarelo', ativo:true,
-      config:{ variacoes:[{nome:'P',descricao:'15 cm',preco:95},{nome:'G',descricao:'25 cm',preco:170}] } },
-    { id:'s1', categoria_slug:'sobremesas-natal', tipo:'simples', nome:'Pavê de rabanada', subtitulo:'Aprox. 1,3 kg · serve 8 pessoas', descricao:'Creme de doce de leite, rabanada, torrada de brioche caramelizada e chantilly. Isso mesmo: um pavê de rabanada! Uma sobremesa que une dois ícones dos doces de Natal numa experiência que só a gente poderia te proporcionar.', preco:150, imagem_url:'img/natal/card/pave_rabanada.jpg', tag:'Edição de Natal', tag_cor:'rosa', cor_header:'rosa', antecedencia_dias:5, limite_unidades:10, ativo:true },
-    { id:'s2', categoria_slug:'sobremesas-natal', tipo:'simples', nome:'Pavê de cupuaçu e castanha-do-pará', subtitulo:'Aprox. 1,3 kg · serve 8 pessoas', descricao:'Creme branco, castanha-do-pará, geleia de cupuaçu, biscoito champanhe e ganache de chocolate. O pavê em outro nível! A combinação que dá orgulho de ser brasileiro: a riqueza da castanha-do-pará com a leve acidez do cupuaçu, amarradas por um chocolate intenso feito na casa.', preco:150, imagem_url:'img/natal/card/pave_cupuacu_castanha.jpg', tag:'Edição de Natal', tag_cor:'rosa', cor_header:'rosa', antecedencia_dias:5, limite_unidades:10, ativo:true },
-    { id:'s3', categoria_slug:'sobremesas-natal', tipo:'simples', nome:'Pão de mel de travessa', subtitulo:'Aprox. 1,3 kg · serve 8 pessoas', descricao:'Mousse de doce de leite, massa de pão de mel e ganache de chocolate. A versão gelada e cremosa da nossa especialidade, para dividir com a família e os amigos.', preco:140, imagem_url:'img/natal/card/pao_de_mel_travessa.jpg', tag:'Edição de Natal', tag_cor:'rosa', cor_header:'rosa', antecedencia_dias:5, limite_unidades:10, ativo:true },
+    { id:'b1', categoria_slug:'bolos', tipo:'simples', nome:'Bolo de chocolate', subtitulo:'P (15 cm) ou G (25 cm)', descricao:'Bolo de chocolate Santo Favo.', imagem_url:'img/natal/quadrado/bolo_chocolate.jpg', cor_header:'marrom', ativo:true,
+      config:{ foto:'img/natal/card/bolo_chocolate.jpg', variacoes:[{nome:'P',descricao:'15 cm',preco:90},{nome:'G',descricao:'25 cm',preco:160}] } },
+    { id:'b2', categoria_slug:'bolos', tipo:'simples', nome:'Bolo de pão de mel', subtitulo:'P (15 cm) ou G (25 cm)', descricao:'Bolo de pão de mel Santo Favo.', imagem_url:'img/natal/quadrado/bolo_pao_de_mel.jpg', cor_header:'amarelo', ativo:true,
+      config:{ foto:'img/natal/card/bolo_pao_de_mel.jpg', variacoes:[{nome:'P',descricao:'15 cm',preco:95},{nome:'G',descricao:'25 cm',preco:170}] } },
+    { id:'s1', categoria_slug:'sobremesas-natal', tipo:'simples', nome:'Pavê de rabanada', subtitulo:'Aprox. 1,3 kg · serve 8 pessoas', descricao:'Creme de doce de leite, rabanada, torrada de brioche caramelizada e chantilly. Isso mesmo: um pavê de rabanada! Uma sobremesa que une dois ícones dos doces de Natal numa experiência que só a gente poderia te proporcionar.', preco:150, imagem_url:'img/natal/quadrado/pave_rabanada.jpg', config:{foto:'img/natal/card/pave_rabanada.jpg'}, tag:'Edição de Natal', tag_cor:'rosa', cor_header:'rosa', antecedencia_dias:5, limite_unidades:10, ativo:true },
+    { id:'s2', categoria_slug:'sobremesas-natal', tipo:'simples', nome:'Pavê de cupuaçu e castanha-do-pará', subtitulo:'Aprox. 1,3 kg · serve 8 pessoas', descricao:'Creme branco, castanha-do-pará, geleia de cupuaçu, biscoito champanhe e ganache de chocolate. O pavê em outro nível! A combinação que dá orgulho de ser brasileiro: a riqueza da castanha-do-pará com a leve acidez do cupuaçu, amarradas por um chocolate intenso feito na casa.', preco:150, imagem_url:'img/natal/quadrado/pave_cupuacu_castanha.jpg', config:{foto:'img/natal/card/pave_cupuacu_castanha.jpg'}, tag:'Edição de Natal', tag_cor:'rosa', cor_header:'rosa', antecedencia_dias:5, limite_unidades:10, ativo:true },
+    { id:'s3', categoria_slug:'sobremesas-natal', tipo:'simples', nome:'Pão de mel de travessa', subtitulo:'Aprox. 1,3 kg · serve 8 pessoas', descricao:'Mousse de doce de leite, massa de pão de mel e ganache de chocolate. A versão gelada e cremosa da nossa especialidade, para dividir com a família e os amigos.', preco:140, imagem_url:'img/natal/quadrado/pao_de_mel_travessa.jpg', config:{foto:'img/natal/card/pao_de_mel_travessa.jpg'}, tag:'Edição de Natal', tag_cor:'rosa', cor_header:'rosa', antecedencia_dias:5, limite_unidades:10, ativo:true },
   ];
   S.produtos.push(
-    { id:'d1', categoria_slug:'do-cardapio', tipo:'simples', nome:'Crocante de pão de mel', subtitulo:'Do cardápio', descricao:'Crocante de pão de mel.', preco:26, imagem_url:'img/barra.jpg', cor_header:'amarelo', ativo:true },
-    { id:'d2', categoria_slug:'do-cardapio', tipo:'simples', nome:'Barrinha', subtitulo:'4 sabores · escolha o seu', descricao:'Barrinhas de chocolate Santo Favo.', preco:22, imagem_url:'img/natal/card/barrinhas.jpg', cor_header:'verde', ativo:true,
-      config:{ rotulo:'Escolha o sabor', variacoes:[
+    { id:'d1', categoria_slug:'do-cardapio', tipo:'simples', nome:'Crocante de pão de mel', subtitulo:'Do cardápio', descricao:'Crocante de pão de mel.', preco:26, imagem_url:'img/natal/quadrado/barra.jpg', config:{foto:'img/barra.jpg'}, cor_header:'amarelo', ativo:true },
+    { id:'d2', categoria_slug:'do-cardapio', tipo:'simples', nome:'Barrinha', subtitulo:'4 sabores · escolha o seu', descricao:'Barrinhas de chocolate Santo Favo.', preco:22, imagem_url:'img/natal/quadrado/barrinhas.jpg', cor_header:'verde', ativo:true,
+      config:{ foto:'img/natal/card/barrinhas.jpg', rotulo:'Escolha o sabor', variacoes:[
         {nome:'Fudge e framboesa', preco:22},
         {nome:'Amendoim', preco:22},
         {nome:'Doce de leite, queijo e ameixa', preco:22, imagem:'img/natal/card/barrinha_queijo_ameixa_cortada.jpg'},
         {nome:'Avelã, café e banana', preco:22, imagem:'img/natal/card/barrinha_avela_cortada.jpg'} ] } },
-    { id:'d3', categoria_slug:'do-cardapio', tipo:'simples', nome:'Barra de chocolate recheada de caramelo salgado', subtitulo:'Do cardápio', descricao:'Barra de chocolate recheada de caramelo salgado.', preco:55, imagem_url:'img/barra_caramelo.jpg', cor_header:'marrom', ativo:true },
+    { id:'d3', categoria_slug:'do-cardapio', tipo:'simples', nome:'Barra de chocolate recheada de caramelo salgado', subtitulo:'Do cardápio', descricao:'Barra de chocolate recheada de caramelo salgado.', preco:55, imagem_url:'img/natal/quadrado/barra_caramelo.jpg', config:{foto:'img/barra_caramelo.jpg'}, cor_header:'marrom', ativo:true },
   );
   S.estoque = { s1: 2, s2: 0, s3: 10 };
   iniciarLoja();
@@ -922,7 +926,7 @@ function makeCard(p) {
   else                          precoStr = `<strong>${fmt(p.preco)}</strong>`;
 
   const tagHtml = p.tag
-    ? `<span class="absolute top-3 left-3 font-fig text-xs font-semibold px-2.5 py-1 rounded-full text-white" style="background:${TAG_COLORS[p.tag_cor]||'#96cc70'}">${p.tag}</span>`
+    ? `<span class="absolute top-2 left-2 sm:top-3 sm:left-3 font-fig text-[10px] sm:text-xs font-semibold px-2 sm:px-2.5 py-1 rounded-full text-white" style="background:${TAG_COLORS[p.tag_cor]||'#96cc70'}">${p.tag}</span>`
     : '';
 
   const discountBadge = (p.tipo === 'avulso' && !p.is_especial_mes && totalAvulso >= 25)
@@ -930,29 +934,29 @@ function makeCard(p) {
     : '';
 
   const estoqueBadge = esgotado
-    ? `<span class="absolute inset-0 flex items-center justify-center" style="background:rgba(245,237,224,.75)"><span class="font-pipo font-bold text-marrom-dk text-lg bg-white rounded-full px-4 py-1.5">Esgotado</span></span>`
-    : (rest <= 3 ? `<span class="absolute bottom-3 right-3 bg-rosa text-white font-fig text-xs px-2.5 py-1 rounded-full font-semibold">Últimas ${rest} unidades</span>` : '');
+    ? `<span class="absolute inset-0 flex items-center justify-center" style="background:rgba(245,237,224,.75)"><span class="font-pipo font-bold text-marrom-dk text-sm sm:text-lg bg-white rounded-full px-3 sm:px-4 py-1.5">Esgotado</span></span>`
+    : (rest <= 3 ? `<span class="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 bg-rosa text-white font-fig text-[10px] sm:text-xs px-2 sm:px-2.5 py-1 rounded-full font-semibold">Últimas ${rest}</span>` : '');
 
   const avisoAnt = p.antecedencia_dias
-    ? `<p class="font-fig text-marrom-dk/70 text-xs mb-3">Encomende com ${p.antecedencia_dias} dias de antecedência</p>` : '';
+    ? `<p class="font-fig text-marrom-dk/70 text-[11px] sm:text-xs leading-snug mb-2 sm:mb-3">${p.antecedencia_dias} dias de antecedência</p>` : '';
 
   card.innerHTML = `
     <div style="height:5px;background:${hColor};flex-shrink:0;"></div>
-    <div class="relative flex-shrink-0" style="height:200px;background:#f5ede0;overflow:hidden;">
-      <img src="${p.imagem_url||'https://placehold.co/400x300'}" alt="${p.nome}"
-        style="width:100%;height:100%;object-fit:contain;padding:10px;" loading="lazy"
+    <div class="relative flex-shrink-0" style="aspect-ratio:1/1;background:#f5ede0;overflow:hidden;">
+      <img src="${p.imagem_url||'https://placehold.co/400x400'}" alt="${p.nome}"
+        style="width:100%;height:100%;object-fit:cover;" loading="lazy"
         onerror="this.src='https://placehold.co/400x300/f5ede0/8c4820?text=🍫'">
       ${tagHtml}${discountBadge}${estoqueBadge}
     </div>
-    <div class="p-4 flex flex-col flex-1">
-      <h3 class="font-pipo font-bold text-marrom-dk text-base leading-tight mb-0.5">${p.nome}</h3>
-      <p class="font-fig text-marrom-dk/55 text-xs mb-3">${p.subtitulo||''}</p>
+    <div class="p-3 sm:p-4 flex flex-col flex-1">
+      <h3 class="font-pipo font-bold text-marrom-dk text-[15px] sm:text-base leading-tight mb-0.5">${p.nome}</h3>
+      <p class="font-fig text-marrom-dk/55 text-[11px] sm:text-xs leading-snug mb-2 sm:mb-3">${p.subtitulo||''}</p>
       ${avisoAnt}
-      <div class="mt-auto flex items-center justify-between gap-2">
-        <p class="font-fig text-marrom-dk text-sm">${precoStr}</p>
+      <div class="mt-auto flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <p class="font-fig text-marrom-dk text-[13px] sm:text-sm leading-tight">${precoStr}</p>
         ${esgotado
-          ? `<span class="flex-shrink-0 font-fig text-xs text-marrom-dk/50 px-3.5 py-2">Esgotado</span>`
-          : `<button class="btn flex-shrink-0 bg-amarelo text-marrom-dk font-pipo font-bold text-xs px-3.5 py-2 rounded-xl hover:shadow-[0_4px_12px_rgba(255,204,28,.3)]"
+          ? `<span class="flex-shrink-0 font-fig text-xs text-marrom-dk/50 py-2 text-center sm:px-3.5">Esgotado</span>`
+          : `<button class="btn flex-shrink-0 bg-amarelo text-marrom-dk font-pipo font-bold text-xs px-3.5 py-2.5 sm:py-2 rounded-xl hover:shadow-[0_4px_12px_rgba(255,204,28,.3)]"
           onclick="event.stopPropagation();openProductModal('${p.id}')">
           ${p.tipo==='caixa' ? 'Montar' : (vars ? 'Escolher' : 'Adicionar')}
         </button>`}
@@ -1072,7 +1076,7 @@ function openProductModal(produtoId) {
   document.getElementById('modal-categoria').textContent = catName(p.categoria_slug);
   document.getElementById('modal-nome').textContent = p.nome;
   document.getElementById('modal-subtitulo').textContent = p.subtitulo || '';
-  document.getElementById('modal-img').src = p.imagem_url || 'https://placehold.co/600x400';
+  document.getElementById('modal-img').src = fotoCompleta(p);
   document.getElementById('modal-img').alt = p.nome;
   document.getElementById('modal-desc').textContent = p.descricao || '';
 
@@ -1106,7 +1110,7 @@ function openProductModal(produtoId) {
         S.modalVar = v;
         varBox.querySelectorAll('.var-btn').forEach(x => { x.style.background=''; x.style.borderColor=''; });
         b.style.background = '#ffcc1c33'; b.style.borderColor = '#ffcc1c';
-        document.getElementById('modal-img').src = v.imagem || p.imagem_url || 'https://placehold.co/600x400';
+        document.getElementById('modal-img').src = v.imagem || fotoCompleta(p);
         updateModalPrice();
       };
       varBox.appendChild(b);
