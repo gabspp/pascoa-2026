@@ -396,7 +396,7 @@ UPDATE produtos SET subtitulo = 'Aprox. 1,3 kg · serve 8 pessoas',
 UPDATE produtos p SET imagem_url = v.img
 FROM (VALUES
   ('Caixa com 3 pães de mel',              'img/natal/card/caixa_3.jpg'),
-  ('Caixa com 6 pães de mel',              'img/natal/card/caixa_6.jpg'),
+  ('Caixa com 6 pães de mel',              'img/natal/card/caixa_6_adesivo.jpg'),
   ('Caixa com 9 pães de mel',              'img/natal/card/caixa_9.jpg'),
   ('Caixa com 15 pães de mel',             'img/natal/card/caixa_15.jpg'),
   ('Pão de mel doce de leite com nozes',   'img/dln_quadrado.jpg'),
