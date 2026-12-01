@@ -7,9 +7,10 @@
   <meta name="description" content="Caixinhas de pão de mel, sobremesas de Natal e bolos do Santo Favo. Encomende para presentear ou para a sua ceia no Rio de Janeiro.">
   <meta property="og:title" content="Santo Favo — Natal 2026">
   <meta property="og:description" content="O melhor pedaço do Natal: caixinhas de pão de mel, sobremesas e bolos para encomendar.">
-  <meta property="og:image" content="img/natal/caixas_todas.jpg">
+  <meta property="og:image" content="img/natal/hero/caixas_todas_desktop.jpg">
   <meta name="theme-color" content="#7f0606">
-  <link rel="preload" as="image" href="img/natal/caixas_todas.jpg" fetchpriority="high">
+  <link rel="preload" as="image" href="img/natal/hero/caixas_todas_mobile.jpg" media="(max-width: 1023px)" fetchpriority="high">
+  <link rel="preload" as="image" href="img/natal/hero/caixas_todas_desktop.jpg" media="(min-width: 1024px)" fetchpriority="high">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -86,7 +87,9 @@
     .seta { opacity: 0; transition: opacity .2s ease, transform .16s ease; }
     .hero:hover .seta, .seta:focus-visible { opacity: 1; }
     .seta:active { transform: scale(.94); }
+    .slide picture { display: block; width: 100%; height: 100%; }
     @media (min-width: 1024px) {
+      .slide img { object-position: center; }
       .hero-sombra { background: radial-gradient(70% 85% at 0% 100%, rgba(45,3,3,.72) 0%, rgba(45,3,3,.36) 40%, rgba(45,3,3,0) 70%); }
     }
 
@@ -190,11 +193,11 @@
   <div class="hero-quadro">
   <div class="hero-fotos">
     <div id="carrossel" class="carrossel" tabindex="0" aria-roledescription="carrossel" aria-label="Fotos dos produtos de Natal">
-      <div class="slide" role="group" aria-roledescription="foto" aria-label="1 de 5"><img src="img/natal/caixas_todas.jpg" alt="Caixinhas de pão de mel de Natal" draggable="false"></div>
-      <div class="slide" role="group" aria-roledescription="foto" aria-label="2 de 5"><img src="img/natal/sobremesas_natal_trio.jpg" alt="As três sobremesas de travessa de Natal" loading="lazy" draggable="false"></div>
-      <div class="slide" role="group" aria-roledescription="foto" aria-label="3 de 5"><img src="img/natal/bolo_pao_de_mel.jpg" alt="Bolo de pão de mel" loading="lazy" draggable="false"></div>
-      <div class="slide" role="group" aria-roledescription="foto" aria-label="4 de 5"><img src="img/natal/caixa_15.jpg" alt="Caixa com 15 pães de mel" loading="lazy" draggable="false"></div>
-      <div class="slide" role="group" aria-roledescription="foto" aria-label="5 de 5"><img src="img/natal/bolo_chocolate.jpg" alt="Bolo de chocolate" loading="lazy" draggable="false"></div>
+      <div class="slide" role="group" aria-roledescription="foto" aria-label="1 de 5"><picture><source media="(min-width: 1024px)" srcset="img/natal/hero/caixas_todas_desktop.jpg"><img src="img/natal/hero/caixas_todas_mobile.jpg" alt="Caixinhas de pão de mel de Natal" draggable="false"></picture></div>
+      <div class="slide" role="group" aria-roledescription="foto" aria-label="2 de 5"><picture><source media="(min-width: 1024px)" srcset="img/natal/hero/sobremesas_natal_trio_desktop.jpg"><img src="img/natal/hero/sobremesas_natal_trio_mobile.jpg" alt="As três sobremesas de travessa de Natal" loading="lazy" draggable="false"></picture></div>
+      <div class="slide" role="group" aria-roledescription="foto" aria-label="3 de 5"><picture><source media="(min-width: 1024px)" srcset="img/natal/hero/bolo_pao_de_mel_desktop.jpg"><img src="img/natal/hero/bolo_pao_de_mel_mobile.jpg" alt="Bolo de pão de mel" loading="lazy" draggable="false"></picture></div>
+      <div class="slide" role="group" aria-roledescription="foto" aria-label="4 de 5"><picture><source media="(min-width: 1024px)" srcset="img/natal/hero/caixa_15_desktop.jpg"><img src="img/natal/hero/caixa_15_mobile.jpg" alt="Caixa com 15 pães de mel" loading="lazy" draggable="false"></picture></div>
+      <div class="slide" role="group" aria-roledescription="foto" aria-label="5 de 5"><picture><source media="(min-width: 1024px)" srcset="img/natal/hero/bolo_chocolate_desktop.jpg"><img src="img/natal/hero/bolo_chocolate_mobile.jpg" alt="Bolo de chocolate" loading="lazy" draggable="false"></picture></div>
     </div>
     <button type="button" class="seta btn hidden lg:flex absolute left-5 top-1/2 -translate-y-1/2 w-11 h-11 items-center justify-center rounded-full bg-cream/90 text-marrom-xdk z-10" onclick="heroIr(-1)" aria-label="Foto anterior">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
