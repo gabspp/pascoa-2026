@@ -149,11 +149,11 @@
     </nav>
     <div class="flex items-center gap-3">
       <!-- Cart button -->
-      <button onclick="openCart()" class="btn relative flex items-center gap-2 bg-amarelo text-marrom-dk font-pipo font-bold text-[15px] py-2.5 px-4 rounded-xl" aria-label="Ver cesta">
+      <button onclick="openCart()" class="btn relative flex items-center gap-2 bg-amarelo text-marrom-dk font-pipo font-bold text-[15px] py-2.5 px-4 rounded-xl" aria-label="Ver seu pedido">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/>
         </svg>
-        <span class="hidden sm:inline">Cesta</span>
+        <span class="hidden sm:inline">Seu pedido</span>
         <span id="cart-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[20px] h-5 bg-rosa text-white text-[11px] font-bold rounded-full px-1 flex items-center justify-center">0</span>
       </button>
       <button onclick="openMenu()" class="btn lg:hidden text-white p-2 rounded-xl hover:bg-white/10">
@@ -251,11 +251,11 @@
    class="fixed bottom-24 right-6 z-20 w-14 h-14 rounded-full flex items-center justify-center"
    style="background:#fdf8f0;box-shadow:0 4px 20px rgba(61,26,8,.18),0 2px 6px rgba(0,0,0,.12);transition:transform .15s,box-shadow .15s;"
    onmouseenter="this.style.transform='scale(1.08)'" onmouseleave="this.style.transform='scale(1)'"
-   aria-label="Ver cesta">
+   aria-label="Ver seu pedido">
   <div class="relative w-10 h-10">
-    <!-- eggs sit behind basket at z:1; basket z:2 covers their lower half -->
+    <!-- bolinhas atrás (z:1); o saco (z:2) cobre a metade de baixo delas -->
     <div id="fab-eggs" class="absolute inset-0 pointer-events-none" style="z-index:1;"></div>
-    <img src="brand_assets/cesta.png" class="absolute inset-0 w-full h-full object-contain" style="z-index:2;filter:drop-shadow(0 1px 2px rgba(61,26,8,.2));">
+    <img src="brand_assets/natal/saco.svg" alt="" class="absolute inset-0 w-full h-full object-contain" style="z-index:2;">
   </div>
 </button>
 
@@ -327,7 +327,7 @@
         <button id="modal-add-btn" onclick="addModalToCart()"
           class="btn btn-yellow w-full mt-5 bg-amarelo text-marrom-dk font-pipo font-bold text-lg py-4 rounded-2xl flex items-center justify-center gap-2">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
-          Adicionar à Cesta
+          Adicionar ao pedido
         </button>
       </div>
     </div>
@@ -370,7 +370,7 @@
         <button id="box-add-btn" onclick="addBoxToCart()" disabled
           class="btn w-full bg-verde text-white font-pipo font-bold text-lg py-4 rounded-2xl flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
           style="transition:opacity .2s ease,transform .15s ease,box-shadow .15s ease;">
-          Adicionar Caixa à Cesta
+          Adicionar caixa ao pedido
         </button>
       </div>
     </div>
@@ -379,11 +379,11 @@
 
 <!-- ── CART SIDEBAR ── -->
 <aside id="cart-sidebar" class="cart-sidebar closed fixed right-0 top-0 h-full w-full sm:w-96 bg-cream z-[42] flex flex-col" style="box-shadow:-4px 0 40px rgba(61,26,8,.2);">
-  <div class="bg-marrom-dk flex items-center justify-between px-6 py-4">
-    <div class="flex items-center gap-2">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
-      <h2 class="font-pipo font-bold text-white text-xl">Sua Cesta</h2>
-      <span id="cart-count-badge" class="bg-rosa text-white text-xs font-bold rounded-full px-2 py-0.5"></span>
+  <div class="bg-ceia flex items-center justify-between px-5 py-4">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <img src="brand_assets/natal/saco.svg" alt="" class="w-8 h-8 flex-shrink-0">
+      <h2 class="font-pipo font-bold text-cream text-xl leading-tight">Seu saco do Papai Noel</h2>
+      <span id="cart-count-badge" class="hidden flex-shrink-0 bg-amarelo text-marrom-xdk text-xs font-bold rounded-full px-2 py-0.5"></span>
     </div>
     <button onclick="closeCart()" class="btn text-white p-2 rounded-xl hover:bg-white/10">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
@@ -395,9 +395,9 @@
 
   <!-- Empty state -->
   <div id="cart-empty" class="flex-1 flex flex-col items-center justify-center text-center px-8">
-    <div class="text-5xl mb-4">🧺</div>
-    <p class="font-pipo font-bold text-marrom-dk text-xl mb-2">Cesta vazia</p>
-    <p class="font-fig text-marrom-dk/50 text-sm">Adicione produtos para continuar</p>
+    <img src="brand_assets/natal/saco.svg" alt="" class="w-20 h-20 mb-4">
+    <p class="font-pipo font-bold text-marrom-dk text-xl mb-2">O saco ainda está vazio</p>
+    <p class="font-fig text-marrom-dk/50 text-sm">Escolha as delícias que o Papai Noel vai levar</p>
   </div>
 
   <!-- Cart footer -->
@@ -1022,7 +1022,7 @@ function addToCart(item) {
       recalcularAvulsos();
       existing.preco_total = +(existing.preco_unitario * existing.quantidade).toFixed(2);
       saveCarrinho();
-      showToast(`+${item.quantidade} adicionado à cesta!`, 'sucesso');
+      showToast(`+${item.quantidade} no saco do Papai Noel!`, 'sucesso');
       return;
     }
   }
@@ -1030,7 +1030,7 @@ function addToCart(item) {
   S.carrinho.push(item);
   recalcularAvulsos();
   saveCarrinho();
-  showToast('Adicionado à cesta! 🧺', 'sucesso');
+  showToast('Foi para o saco do Papai Noel! 🎁', 'sucesso');
 }
 
 function removeItem(id) {
@@ -1177,7 +1177,7 @@ function modalQty(delta) {
   const p = S.modalProduto;
   const max = p ? restante(p.id) - qtdNoCarrinho(p.id) : Infinity;
   if (delta > 0 && S.modalQty + delta > max) {
-    showToast(max > 0 ? `Só restam ${restante(p.id)} unidades` : 'Você já tem todas as unidades disponíveis na cesta', 'info');
+    showToast(max > 0 ? `Só restam ${restante(p.id)} unidades` : 'Você já tem todas as unidades disponíveis no seu pedido', 'info');
     return;
   }
   S.modalQty = Math.max(1, S.modalQty + delta);
@@ -1343,17 +1343,20 @@ function renderCartSidebar() {
 
   if (S.carrinho.length === 0) {
     items.innerHTML = '';
+    items.classList.add('hidden');
     empty.classList.remove('hidden');
     footer.classList.add('hidden');
-    document.getElementById('cart-count-badge').textContent = '';
+    document.getElementById('cart-count-badge').classList.add('hidden');
     return;
   }
 
+  items.classList.remove('hidden');
   empty.classList.add('hidden');
   footer.classList.remove('hidden');
+  document.getElementById('cart-count-badge').classList.remove('hidden');
 
   const totalQtd = S.carrinho.reduce((s,i) => s + i.quantidade, 0);
-  document.getElementById('cart-count-badge').textContent = `${totalQtd} item${totalQtd !== 1 ? 's' : ''}`;
+  document.getElementById('cart-count-badge').textContent = `${totalQtd} ${totalQtd === 1 ? 'item' : 'itens'}`;
 
   items.innerHTML = '';
   S.carrinho.forEach(item => {
@@ -1791,8 +1794,8 @@ async function tratarErroFinalizar(e) {
     await atualizarEstoque();
     renderGrid();
     showToast(Number(valor) > 0
-      ? `Restam só ${valor} unidades de ${nome}. Ajuste a quantidade na cesta.`
-      : `${nome} esgotou. Remova da cesta para continuar.`, 'erro');
+      ? `Restam só ${valor} unidades de ${nome}. Ajuste a quantidade no seu pedido.`
+      : `${nome} esgotou. Remova do pedido para continuar.`, 'erro');
   } else if (codigo === 'ANTECEDENCIA') {
     showToast(`${nome} precisa de ${valor} dias de antecedência. Escolha outra data.`, 'erro');
     S.checkoutStep = 3; coNext();
