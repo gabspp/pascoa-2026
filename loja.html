@@ -669,12 +669,18 @@ function antecedenciaCarrinho() {
     return Math.max(max, (p && p.antecedencia_dias) || 0);
   }, 0);
 }
-// Primeira data possível: regra das 17h (amanhã / depois de amanhã) ou a antecedência dos itens
+// Hora atual no Rio (a regra vale pelo horário da loja, não pelo do aparelho do cliente)
+function horaRio() {
+  const h = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'America/Sao_Paulo' }).format(new Date());
+  return parseInt(h, 10);
+}
+// Primeira data possível: até meio-dia vale para amanhã; depois, só a partir de depois de amanhã.
+// Itens com antecedência própria (sobremesas de Natal) podem empurrar mais.
 function dataMinimaPedido() {
-  const regra17h = hojeMais(new Date().getHours() < 17 ? 1 : 2);
+  const regraMeioDia = hojeMais(horaRio() < 12 ? 1 : 2);
   const ant = antecedenciaCarrinho();
-  const porItem = ant ? hojeMais(ant) : regra17h;
-  return porItem > regra17h ? porItem : regra17h;
+  const porItem = ant ? hojeMais(ant) : regraMeioDia;
+  return porItem > regraMeioDia ? porItem : regraMeioDia;
 }
 
 // ── ESTOQUE (produtos com limite) ────────────────────────────────────────────

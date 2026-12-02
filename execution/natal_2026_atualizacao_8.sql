@@ -1,4 +1,6 @@
--- Natal 2026 — atualização 7 (02/12): fechamento do pedido mais robusto
+-- Natal 2026 — atualização 8 (02/12): substitui a atualização 7 (pode rodar tendo rodado a 7 ou não)
+--  * prazo para o dia seguinte passa de 17h para meio-dia
+-- Conteúdo da atualização 7:
 --  * checkout_finalizar passa a receber todos os dados do fechamento (p_dados) e grava tudo
 --    na mesma chamada, sem depender das etapas anteriores terem sido salvas
 --  * o número do código usa o maior do dia + 1: contar pedidos repetia o código quando um
@@ -7,6 +9,7 @@
 BEGIN;
 
 DROP FUNCTION IF EXISTS checkout_finalizar(UUID, UUID, JSONB, NUMERIC);
+DROP FUNCTION IF EXISTS checkout_finalizar(UUID, UUID, JSONB, NUMERIC, JSONB);
 
 CREATE FUNCTION checkout_finalizar(p_id UUID, p_token UUID, p_itens JSONB, p_total NUMERIC, p_dados JSONB DEFAULT NULL)
 RETURNS JSON
@@ -55,9 +58,9 @@ BEGIN
     RAISE EXCEPTION 'DATA_INDISPONIVEL';
   END IF;
 
-  -- Regra geral: até 17h vale para o dia seguinte; depois, só a partir de 2 dias
+  -- Regra geral: até meio-dia vale para o dia seguinte; depois, só a partir de 2 dias
   IF (v_pedido.data_entrega < hoje_rio()
-       + (CASE WHEN extract(hour FROM now() AT TIME ZONE 'America/Sao_Paulo') < 17 THEN 1 ELSE 2 END)) THEN
+       + (CASE WHEN extract(hour FROM now() AT TIME ZONE 'America/Sao_Paulo') < 12 THEN 1 ELSE 2 END)) THEN
     RAISE EXCEPTION 'DATA_INDISPONIVEL';
   END IF;
 
@@ -112,6 +115,9 @@ END $$;
 
 REVOKE ALL ON FUNCTION checkout_finalizar(UUID, UUID, JSONB, NUMERIC, JSONB) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION checkout_finalizar(UUID, UUID, JSONB, NUMERIC, JSONB) TO anon, authenticated;
+
+UPDATE faqs SET resposta = 'Pães de mel, caixinhas e bolos: até o meio-dia do dia anterior. Sobremesas de Natal: com 5 dias de antecedência.'
+WHERE campanha = 'natal-2026' AND pergunta = 'Qual a antecedência para encomendar?';
 
 NOTIFY pgrst, 'reload schema';
 
