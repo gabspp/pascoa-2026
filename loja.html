@@ -499,7 +499,7 @@
                 <div id="rd-retirada-catete" class="w-5 h-5 rounded-full border-2 border-marrom/30 flex-shrink-0 flex items-center justify-center" style="transition:background .15s,border-color .15s;"></div>
                 <div>
                   <p class="font-fig font-semibold text-marrom-dk text-sm">Retirar na loja do Catete</p>
-                  <p class="font-fig text-marrom-dk/50 text-xs mt-0.5">R. Arthur Bernardes, 26, loja B · todos os dias, menos 25, 28 e 31/12</p>
+                  <p class="font-fig text-marrom-dk/50 text-xs mt-0.5">R. Arthur Bernardes, 26, loja B · todos os dias até 30/12, menos 25 e 28</p>
                 </div>
               </label>
               <label class="flex items-center gap-3 p-4 border-2 border-marrom/15 rounded-xl cursor-pointer hover:border-amarelo" style="transition:border-color .15s;" onclick="setEntrega('entrega')">
@@ -796,16 +796,16 @@ function useDemoData() {
     { qtd_min:50,  qtd_max:99,  preco_unitario:10.00 },
     { qtd_min:100, qtd_max:null,preco_unitario:9.50  },
   ];
-  // Dezembro: retirada todo dia, menos 25, 28 e 31 (loja fechada); entrega de terça a sábado (inclusive 31); 24 e 31 até 12h
+  // Dezembro até o dia 30: retirada todo dia, menos 25 e 28 (loja fechada); entrega de terça a sábado; 24 até 12h
   S.datasAll = [];
-  for (let dia = 1; dia <= 31; dia++) {
+  for (let dia = 1; dia <= 30; dia++) {
     const d = new Date(2026, 11, dia), dow = d.getDay();
     if (dia === 25 || dia === 28) continue;
     const entrega = dow >= 2 && dow <= 6;
-    const retirada = dia !== 31;
+    const retirada = true;
     if (!entrega && !retirada) continue;
     S.datasAll.push({ id:'dt'+dia, data: isoLocal(d), ativo:true, permite_retirada: retirada,
-      permite_entrega: entrega, horario: (dia === 24 || dia === 31) ? 'até 12h' : null });
+      permite_entrega: entrega, horario: dia === 24 ? 'até 12h' : null });
   }
   S.produtos = [
     { id:'c3', categoria_slug:'caixas', tipo:'caixa', nome:'Caixa com 3 pães de mel', subtitulo:'Monte do seu jeito', descricao:'Escolha 3 pães de mel para presentear.', preco_min:38, imagem_url:'img/natal/quadrado/caixa_3.jpg', cor_header:'verde', config:{tamanho:3, foto:'img/natal/card/caixa_3.jpg'}, ativo:true },
@@ -1690,7 +1690,7 @@ function renderDates() {
   );
 
   document.getElementById('co-dates-title').textContent = retirada ? 'Escolha o dia da retirada:' : 'Escolha o dia da entrega:';
-  const avisos = [retirada ? 'Retiradas todos os dias, menos 25, 28 e 31.' : 'Entregas de terça a sábado.'];
+  const avisos = [retirada ? 'Retiradas todos os dias até 30/12, menos 25 e 28.' : 'Entregas de terça a sábado, até 30/12.'];
   if (ant) avisos.push(`As sobremesas de Natal precisam de ${ant} dias de antecedência, por isso as datas começam mais tarde.`);
   hint.textContent = avisos.join(' ');
   hint.classList.remove('hidden');
@@ -1798,7 +1798,7 @@ function renderAvisoValidade() {
   const temPao = S.carrinho.some(i => i.tipo === 'caixa' || i.tipo === 'avulso');
   const temSobremesa = S.carrinho.some(i => catDe(i.produto_id) === 'sobremesas-natal');
   const partes = [];
-  if (temPao) partes.push('Os pães de mel são feitos na véspera da retirada ou da entrega. Maracujá e laranja duram 7 dias; os demais sabores, 12 dias.');
+  if (temPao) partes.push('Validade dos pães de mel a partir da fabricação: maracujá e laranja, 7 dias; os demais sabores, 12 dias.');
   if (temSobremesa) partes.push('As sobremesas de Natal duram 3 dias e devem ficar sempre na geladeira.');
   if (partes.length) partes.push('Consumir dentro da validade é responsabilidade de quem compra.');
   document.getElementById('co-validade-txt').textContent = partes.join(' ');
