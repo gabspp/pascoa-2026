@@ -123,7 +123,7 @@
     .faq-item.aberto .faq-icone { transform: rotate(45deg); }
 
     /* ── Morro do rodapé (como no cartaz) ── */
-    .morro { position: relative; height: 120px; margin-top: -1px; }
+    .morro { position: relative; height: 120px; margin-top: -1px; pointer-events: none; } /* decoração: o Papai Noel passa por cima da seção de dúvidas e não pode bloquear cliques */
     .morro svg { position:absolute; inset:0; width:100%; height:100%; }
 
     @media (prefers-reduced-motion: reduce) {
@@ -317,11 +317,11 @@
       </li>
       <li class="pl-4 border-l-[3px] border-ceia">
         <h3 class="font-pipo font-bold text-ceia text-[1.1rem] leading-tight">Atenção à validade</h3>
-        <p class="font-fig text-marrom-dk/80 text-[14px] leading-snug mt-1">Não usamos nenhum conservante artificial. Fique de olho na validade e avise quem for receber o presente.</p>
+        <p class="font-fig text-marrom-dk/80 text-[14px] leading-snug mt-1">Não usamos nenhum conservante artificial. Pães de mel: 12 dias (maracujá e laranja, 7 dias). Sobremesas de Natal: 3 dias, sempre na geladeira. Avise quem for receber o presente.</p>
       </li>
       <li class="pl-4 border-l-[3px] border-ceia">
         <h3 class="font-pipo font-bold text-ceia text-[1.1rem] leading-tight">Conserve em local fresco</h3>
-        <p class="font-fig text-marrom-dk/80 text-[14px] leading-snug mt-1">O Natal do Rio não tem boneco de neve! Nos dias mais quentes, guarde os pães de mel e os outros produtos com chocolate na geladeira ou em ambiente com ar-condicionado.</p>
+        <p class="font-fig text-marrom-dk/80 text-[14px] leading-snug mt-1">O Natal do Rio não tem boneco de neve! Nos dias mais quentes, guarde os pães de mel e os outros produtos com chocolate na geladeira ou em ambiente com ar-condicionado. As sobremesas de Natal ficam sempre na geladeira.</p>
       </li>
       <li class="pl-4 border-l-[3px] border-ceia">
         <h3 class="font-pipo font-bold text-ceia text-[1.1rem] leading-tight">Vai mandar de presente? Confirme o endereço</h3>
@@ -544,7 +544,7 @@ const FAQ_PADRAO = [
   { pergunta: 'Como faço meu pedido?', resposta: 'Escolha seus produtos na loja, monte suas caixinhas, preencha seus dados e envie o pedido pelo WhatsApp. Nossa equipe confirma tudo com você por lá.' },
   { pergunta: 'Até quando posso fazer meu pedido?', resposta: 'Recebemos pedidos de Natal até 18 de dezembro.' },
   { pergunta: 'Qual a antecedência para encomendar?', resposta: 'Pães de mel, caixinhas e bolos: até as 17h do dia anterior. Sobremesas de Natal: com 5 dias de antecedência.' },
-  { pergunta: 'Onde faço a retirada?', resposta: 'Na loja do Catete: Rua Arthur Bernardes, 26, loja B. Retiradas todos os dias, menos às segundas. Nos dias 24 e 31 de dezembro, até as 12h. Dia 25 a loja fica fechada.' },
+  { pergunta: 'Onde faço a retirada?', resposta: 'Na loja do Catete: Rua Arthur Bernardes, 26, loja B. Retiradas todos os dias, menos nos dias 25, 28 e 31 de dezembro, quando a loja fica fechada. No dia 24, até as 12h.' },
   { pergunta: 'Vocês entregam?', resposta: 'Sim, na cidade do Rio de Janeiro, de terça a sábado (inclusive 24 e 31 de dezembro). O valor do frete depende do bairro.' },
   { pergunta: 'Quais as formas de pagamento?', resposta: 'Pix ou cartão de crédito. O pagamento é combinado com a nossa equipe pelo WhatsApp depois do envio do pedido.' },
 ];

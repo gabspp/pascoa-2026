@@ -529,3 +529,42 @@ FROM (VALUES
   ('Crocante de pão de mel',                          'img/natal/quadrado/crocante.jpg',       'img/natal/card/crocante.jpg')
 ) AS v(nome, quadrado, foto)
 WHERE p.campanha = 'natal-2026' AND p.nome = v.nome;
+
+-- ===== Ajustes de 02/12: damasco R$ 12, retiradas, validade =====
+BEGIN;
+
+-- 1. Damasco
+UPDATE produtos SET preco = 12
+WHERE campanha = 'natal-2026' AND nome = 'Pão de mel damasco';
+
+-- 2. Datas
+-- Segundas 7, 14 e 21: só retirada (entrega continua de terça a sábado)
+INSERT INTO datas_disponiveis (data, ativo, permite_retirada, permite_entrega, horario)
+VALUES ('2026-12-07', TRUE, TRUE, FALSE, NULL),
+       ('2026-12-14', TRUE, TRUE, FALSE, NULL),
+       ('2026-12-21', TRUE, TRUE, FALSE, NULL)
+ON CONFLICT (data) DO UPDATE SET ativo = TRUE, permite_retirada = TRUE;
+
+-- 25 e 28: loja fechada
+UPDATE datas_disponiveis SET ativo = FALSE WHERE data IN ('2026-12-25', '2026-12-28');
+
+-- 31: loja fechada para retirada (a entrega do dia 31 continua)
+UPDATE datas_disponiveis SET permite_retirada = FALSE WHERE data = '2026-12-31';
+
+-- 3. Sobremesas: validade e conservação (aparece no card e na janela do produto)
+UPDATE produtos
+SET config = COALESCE(config, '{}'::jsonb) || '{"conservacao":"Validade de 3 dias, sempre na geladeira"}'::jsonb
+WHERE campanha = 'natal-2026' AND categoria_slug = 'sobremesas-natal';
+
+-- FAQs
+UPDATE faqs SET resposta = 'Na nossa loja do Catete: Rua Arthur Bernardes, 26, loja B. Retiradas todos os dias, menos nos dias 25, 28 e 31 de dezembro, quando a loja fica fechada. No dia 24, até as 12h.'
+WHERE campanha = 'natal-2026' AND pergunta = 'Onde faço a retirada?';
+
+UPDATE faqs SET pergunta = 'Qual a validade dos produtos?',
+  resposta = 'Pães de mel: 12 dias a partir da fabricação (doce de leite com nozes, caramelo salgado, Cajutella, damasco e sem recheio). Maracujá e laranja: 7 dias. Eles são feitos na véspera da retirada ou da entrega. Sobremesas de Natal: 3 dias, sempre na geladeira.'
+WHERE campanha = 'natal-2026' AND pergunta IN ('Qual a validade dos pães de mel?', 'Qual a validade dos produtos?');
+
+UPDATE faqs SET resposta = 'Você escolhe o tamanho (3, 6, 9 ou 15 pães de mel) e os sabores. O preço é R$ 5 da caixa mais R$ 11 por pão de mel (o de damasco é R$ 12).'
+WHERE campanha = 'natal-2026' AND pergunta = 'Como funciona a caixinha para presente?';
+
+COMMIT;

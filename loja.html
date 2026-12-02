@@ -293,6 +293,11 @@
         </div>
         <!-- desc -->
         <p id="modal-desc" class="font-fig text-marrom-dk/70 text-sm leading-relaxed mb-6"></p>
+        <!-- Validade e conservação (config.conservacao) -->
+        <p id="modal-conservacao" class="hidden -mt-3 mb-6 flex items-start gap-2 font-fig text-marrom-dk text-sm bg-verde/10 border border-verde/30 rounded-xl px-4 py-2.5">
+          <svg class="flex-shrink-0 mt-0.5" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M4.9 6l14.2 12M19.1 6L4.9 18M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/></svg>
+          <span id="modal-conservacao-txt"></span>
+        </p>
 
         <!-- Tamanhos (bolos) -->
         <div id="modal-variacoes-wrap" class="hidden mb-5">
@@ -494,7 +499,7 @@
                 <div id="rd-retirada-catete" class="w-5 h-5 rounded-full border-2 border-marrom/30 flex-shrink-0 flex items-center justify-center" style="transition:background .15s,border-color .15s;"></div>
                 <div>
                   <p class="font-fig font-semibold text-marrom-dk text-sm">Retirar na loja do Catete</p>
-                  <p class="font-fig text-marrom-dk/50 text-xs mt-0.5">R. Arthur Bernardes, 26, loja B · todos os dias, menos segunda</p>
+                  <p class="font-fig text-marrom-dk/50 text-xs mt-0.5">R. Arthur Bernardes, 26, loja B · todos os dias, menos 25, 28 e 31/12</p>
                 </div>
               </label>
               <label class="flex items-center gap-3 p-4 border-2 border-marrom/15 rounded-xl cursor-pointer hover:border-amarelo" style="transition:border-color .15s;" onclick="setEntrega('entrega')">
@@ -575,6 +580,15 @@
         <div id="co-panel-6" class="checkout-panel">
           <div class="bg-white rounded-2xl p-4 mb-4 flex flex-col gap-2 text-sm font-fig text-marrom-dk/80">
             <div id="co-summary"></div>
+          </div>
+          <!-- Aviso de validade (só aparece com pães de mel ou sobremesas no pedido) -->
+          <div id="co-validade" class="hidden bg-amarelo/15 border border-amarelo/60 rounded-2xl p-4 mb-4">
+            <p class="font-pipo font-bold text-marrom-dk text-base mb-1">Aviso de validade</p>
+            <p id="co-validade-txt" class="font-fig text-marrom-dk/80 text-sm leading-relaxed"></p>
+            <label class="flex items-start gap-3 cursor-pointer mt-3">
+              <input id="co-validade-ok" type="checkbox" class="mt-1 w-4 h-4 flex-shrink-0">
+              <span class="font-fig text-marrom-dk text-sm">Li o aviso de validade e vou avisar quem for presenteado.</span>
+            </label>
           </div>
           <p class="font-fig text-marrom-dk/50 text-xs mb-4 text-center">Ao clicar, você será redirecionado para o WhatsApp para confirmar seu pedido.</p>
           <button id="co-zap-btn" onclick="finalizarPedido()"
@@ -782,13 +796,16 @@ function useDemoData() {
     { qtd_min:50,  qtd_max:99,  preco_unitario:10.00 },
     { qtd_min:100, qtd_max:null,preco_unitario:9.50  },
   ];
-  // Dezembro: retirada todo dia menos segunda; entrega de terça a sábado; 25 fechado; 24 e 31 até 12h
+  // Dezembro: retirada todo dia, menos 25, 28 e 31 (loja fechada); entrega de terça a sábado (inclusive 31); 24 e 31 até 12h
   S.datasAll = [];
   for (let dia = 1; dia <= 31; dia++) {
     const d = new Date(2026, 11, dia), dow = d.getDay();
-    if (dow === 1 || dia === 25) continue;
-    S.datasAll.push({ id:'dt'+dia, data: isoLocal(d), ativo:true, permite_retirada:true,
-      permite_entrega: dow >= 2 && dow <= 6, horario: (dia === 24 || dia === 31) ? 'até 12h' : null });
+    if (dia === 25 || dia === 28) continue;
+    const entrega = dow >= 2 && dow <= 6;
+    const retirada = dia !== 31;
+    if (!entrega && !retirada) continue;
+    S.datasAll.push({ id:'dt'+dia, data: isoLocal(d), ativo:true, permite_retirada: retirada,
+      permite_entrega: entrega, horario: (dia === 24 || dia === 31) ? 'até 12h' : null });
   }
   S.produtos = [
     { id:'c3', categoria_slug:'caixas', tipo:'caixa', nome:'Caixa com 3 pães de mel', subtitulo:'Monte do seu jeito', descricao:'Escolha 3 pães de mel para presentear.', preco_min:38, imagem_url:'img/natal/quadrado/caixa_3.jpg', cor_header:'verde', config:{tamanho:3, foto:'img/natal/card/caixa_3.jpg'}, ativo:true },
@@ -796,13 +813,14 @@ function useDemoData() {
     { id:'a1', categoria_slug:'pao-de-mel-avulso', tipo:'avulso', nome:'Pão de mel doce de leite com nozes', subtitulo:'Validade: 12 dias', descricao:'Recheio de doce de leite e nozes.', preco:11, imagem_url:'img/dln_quadrado.jpg', cor_header:'amarelo', ativo:true },
     { id:'a2', categoria_slug:'pao-de-mel-avulso', tipo:'avulso', nome:'Pão de mel caramelo salgado', subtitulo:'Validade: 12 dias', descricao:'Recheio de caramelo salgado.', preco:11, imagem_url:'img/car_quadrado.jpg', cor_header:'amarelo', ativo:true },
     { id:'a3', categoria_slug:'pao-de-mel-avulso', tipo:'avulso', nome:'Pão de mel maracujá', subtitulo:'Validade: 7 dias', descricao:'Recheio de maracujá.', preco:11, imagem_url:'img/mar_quadrado.jpg', cor_header:'amarelo', ativo:true },
+    { id:'a4', categoria_slug:'pao-de-mel-avulso', tipo:'avulso', nome:'Pão de mel damasco', subtitulo:'Validade: 12 dias', descricao:'Recheio de damasco.', preco:12, imagem_url:'img/natal/quadrado/pao_de_mel_damasco.jpg', cor_header:'amarelo', ativo:true },
     { id:'b1', categoria_slug:'bolos', tipo:'simples', nome:'Bolo de chocolate', subtitulo:'P (15 cm) ou G (25 cm)', descricao:'Bolo de chocolate Santo Favo.', imagem_url:'img/natal/quadrado/bolo_chocolate.jpg', cor_header:'marrom', ativo:true,
       config:{ foto:'img/natal/card/bolo_chocolate.jpg', variacoes:[{nome:'P',descricao:'15 cm',preco:90},{nome:'G',descricao:'25 cm',preco:160}] } },
     { id:'b2', categoria_slug:'bolos', tipo:'simples', nome:'Bolo de pão de mel', subtitulo:'P (15 cm) ou G (25 cm)', descricao:'Bolo de pão de mel Santo Favo.', imagem_url:'img/natal/quadrado/bolo_pao_de_mel.jpg', cor_header:'amarelo', ativo:true,
       config:{ foto:'img/natal/card/bolo_pao_de_mel.jpg', variacoes:[{nome:'P',descricao:'15 cm',preco:95},{nome:'G',descricao:'25 cm',preco:170}] } },
-    { id:'s1', categoria_slug:'sobremesas-natal', tipo:'simples', nome:'Pavê de rabanada', subtitulo:'Aprox. 1,3 kg · serve 8 pessoas', descricao:'Creme de doce de leite, rabanada, torrada de brioche caramelizada e chantilly. Isso mesmo: um pavê de rabanada! Uma sobremesa que une dois ícones dos doces de Natal numa experiência que só a gente poderia te proporcionar.', preco:150, imagem_url:'img/natal/quadrado/pave_rabanada.jpg', config:{foto:'img/natal/card/pave_rabanada.jpg'}, tag:'Edição de Natal', tag_cor:'rosa', cor_header:'rosa', antecedencia_dias:5, limite_unidades:10, ativo:true },
-    { id:'s2', categoria_slug:'sobremesas-natal', tipo:'simples', nome:'Pavê de cupuaçu e castanha-do-pará', subtitulo:'Aprox. 1,3 kg · serve 8 pessoas', descricao:'Creme branco, castanha-do-pará, geleia de cupuaçu, biscoito champanhe e ganache de chocolate. O pavê em outro nível! A combinação que dá orgulho de ser brasileiro: a riqueza da castanha-do-pará com a leve acidez do cupuaçu, amarradas por um chocolate intenso feito na casa.', preco:150, imagem_url:'img/natal/quadrado/pave_cupuacu_castanha.jpg', config:{foto:'img/natal/card/pave_cupuacu_castanha.jpg'}, tag:'Edição de Natal', tag_cor:'rosa', cor_header:'rosa', antecedencia_dias:5, limite_unidades:10, ativo:true },
-    { id:'s3', categoria_slug:'sobremesas-natal', tipo:'simples', nome:'Pão de mel de travessa', subtitulo:'Aprox. 1,3 kg · serve 8 pessoas', descricao:'Mousse de doce de leite, massa de pão de mel e ganache de chocolate. A versão gelada e cremosa da nossa especialidade, para dividir com a família e os amigos.', preco:140, imagem_url:'img/natal/quadrado/pao_de_mel_travessa.jpg', config:{foto:'img/natal/card/pao_de_mel_travessa.jpg'}, tag:'Edição de Natal', tag_cor:'rosa', cor_header:'rosa', antecedencia_dias:5, limite_unidades:10, ativo:true },
+    { id:'s1', categoria_slug:'sobremesas-natal', tipo:'simples', nome:'Pavê de rabanada', subtitulo:'Aprox. 1,3 kg · serve 8 pessoas', descricao:'Creme de doce de leite, rabanada, torrada de brioche caramelizada e chantilly. Isso mesmo: um pavê de rabanada! Uma sobremesa que une dois ícones dos doces de Natal numa experiência que só a gente poderia te proporcionar.', preco:150, imagem_url:'img/natal/quadrado/pave_rabanada.jpg', config:{conservacao:'Validade de 3 dias, sempre na geladeira', foto:'img/natal/card/pave_rabanada.jpg'}, tag:'Edição de Natal', tag_cor:'rosa', cor_header:'rosa', antecedencia_dias:5, limite_unidades:10, ativo:true },
+    { id:'s2', categoria_slug:'sobremesas-natal', tipo:'simples', nome:'Pavê de cupuaçu e castanha-do-pará', subtitulo:'Aprox. 1,3 kg · serve 8 pessoas', descricao:'Creme branco, castanha-do-pará, geleia de cupuaçu, biscoito champanhe e ganache de chocolate. O pavê em outro nível! A combinação que dá orgulho de ser brasileiro: a riqueza da castanha-do-pará com a leve acidez do cupuaçu, amarradas por um chocolate intenso feito na casa.', preco:150, imagem_url:'img/natal/quadrado/pave_cupuacu_castanha.jpg', config:{conservacao:'Validade de 3 dias, sempre na geladeira', foto:'img/natal/card/pave_cupuacu_castanha.jpg'}, tag:'Edição de Natal', tag_cor:'rosa', cor_header:'rosa', antecedencia_dias:5, limite_unidades:10, ativo:true },
+    { id:'s3', categoria_slug:'sobremesas-natal', tipo:'simples', nome:'Pão de mel de travessa', subtitulo:'Aprox. 1,3 kg · serve 8 pessoas', descricao:'Mousse de doce de leite, massa de pão de mel e ganache de chocolate. A versão gelada e cremosa da nossa especialidade, para dividir com a família e os amigos.', preco:140, imagem_url:'img/natal/quadrado/pao_de_mel_travessa.jpg', config:{conservacao:'Validade de 3 dias, sempre na geladeira', foto:'img/natal/card/pao_de_mel_travessa.jpg'}, tag:'Edição de Natal', tag_cor:'rosa', cor_header:'rosa', antecedencia_dias:5, limite_unidades:10, ativo:true },
   ];
   S.produtos.push(
     { id:'d1', categoria_slug:'do-cardapio', tipo:'simples', nome:'Crocante de pão de mel', subtitulo:'Do cardápio', descricao:'Crocante de pão de mel.', preco:26, imagem_url:'img/natal/quadrado/crocante.jpg', config:{foto:'img/natal/card/crocante.jpg'}, cor_header:'amarelo', ativo:true },
@@ -827,7 +845,7 @@ function processPendingAdd() {
     const match = S.produtos.find(p => p.nome === nome);
     if (!match) return;
     if (match.tipo === 'caixa' || variacoesDe(match) || match.limite_unidades) { openProductModal(match.id); return; }
-    const preco = match.tipo === 'avulso' ? (match.is_especial_mes ? match.preco : getPrecoAvulso(totalAvulsoQtd() + 1)) : (match.preco || match.preco_min);
+    const preco = match.tipo === 'avulso' ? (match.is_especial_mes ? match.preco : getPrecoAvulso(totalAvulsoQtd() + 1) + adicionalAvulso(match)) : (match.preco || match.preco_min);
     addToCart({
       tipo: match.tipo === 'avulso' ? 'avulso' : 'produto',
       produto_id: match.id,
@@ -918,7 +936,7 @@ function makeCard(p) {
 
   let precoStr = '';
   if (p.tipo === 'caixa')       precoStr = `A partir de <strong>${fmt(p.preco_min)}</strong>`;
-  else if (p.tipo === 'avulso') precoStr = `<strong>${fmt(p.is_especial_mes ? p.preco : precoAvulso)}</strong> <span style="font-size:11px;opacity:.5">/ un.</span>`;
+  else if (p.tipo === 'avulso') precoStr = `<strong>${fmt(p.is_especial_mes ? p.preco : precoAvulso + adicionalAvulso(p))}</strong> <span style="font-size:11px;opacity:.5">/ un.</span>`;
   else if (vars) {
     const precos = vars.map(v => +v.preco), min = Math.min(...precos);
     precoStr = (Math.max(...precos) > min ? 'A partir de ' : '') + `<strong>${fmt(min)}</strong>`;
@@ -938,7 +956,9 @@ function makeCard(p) {
     : (rest <= 3 ? `<span class="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 bg-rosa text-white font-fig text-[10px] sm:text-xs px-2 sm:px-2.5 py-1 rounded-full font-semibold">Últimas ${rest}</span>` : '');
 
   const avisoAnt = p.antecedencia_dias
-    ? `<p class="font-fig text-marrom-dk/70 text-[11px] sm:text-xs leading-snug mb-2 sm:mb-3">${p.antecedencia_dias} dias de antecedência</p>` : '';
+    ? `<p class="font-fig text-marrom-dk/70 text-[11px] sm:text-xs leading-snug mb-1">${p.antecedencia_dias} dias de antecedência</p>` : '';
+  const avisoCons = (p.config && p.config.conservacao)
+    ? `<p class="font-fig text-marrom-dk/70 text-[11px] sm:text-xs leading-snug mb-2 sm:mb-3">${p.config.conservacao}</p>` : (avisoAnt ? '<div class="mb-1 sm:mb-2"></div>' : '');
 
   card.innerHTML = `
     <div style="height:5px;background:${hColor};flex-shrink:0;"></div>
@@ -951,7 +971,7 @@ function makeCard(p) {
     <div class="p-3 sm:p-4 flex flex-col flex-1">
       <h3 class="font-pipo font-bold text-marrom-dk text-[15px] sm:text-base leading-tight mb-0.5">${p.nome}</h3>
       <p class="font-fig text-marrom-dk/55 text-[11px] sm:text-xs leading-snug mb-2 sm:mb-3">${p.subtitulo||''}</p>
-      ${avisoAnt}
+      ${avisoAnt}${avisoCons}
       <div class="mt-auto flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between">
         <p class="font-fig text-marrom-dk text-[13px] sm:text-sm leading-tight">${precoStr}</p>
         ${esgotado
@@ -983,6 +1003,14 @@ function getPrecoAvulso(qtd) {
   return 11.00;
 }
 
+// Sabor com preço acima da base (ex.: damasco a R$ 12 quando a base é R$ 11):
+// a diferença se soma ao preço de qualquer faixa de desconto e ao preço dentro das caixas.
+function adicionalAvulso(prodOuId) {
+  const p = (prodOuId && typeof prodOuId === 'object') ? prodOuId : S.produtos.find(x => x.id === prodOuId);
+  if (!p || p.preco == null || p.is_especial_mes) return 0;
+  return Math.max(0, +((+p.preco) - getPrecoAvulso(1)).toFixed(2));
+}
+
 function totalAvulsoQtd() {
   return S.carrinho
     .filter(i => i.tipo === 'avulso' && !i.is_especial_mes)
@@ -994,8 +1022,9 @@ function recalcularAvulsos() {
   const precoUnit = getPrecoAvulso(totalQtd);
   S.carrinho.forEach(item => {
     if (item.tipo === 'avulso' && !item.is_especial_mes) {
-      item.preco_unitario = precoUnit;
-      item.preco_total = +(precoUnit * item.quantidade).toFixed(2);
+      const pu = +(precoUnit + adicionalAvulso(item.produto_id)).toFixed(2);
+      item.preco_unitario = pu;
+      item.preco_total = +(pu * item.quantidade).toFixed(2);
     }
   });
 }
@@ -1117,6 +1146,11 @@ function openProductModal(produtoId) {
     });
   }
 
+  // Validade e conservação
+  const cons = p.config && p.config.conservacao;
+  document.getElementById('modal-conservacao-txt').textContent = cons || '';
+  document.getElementById('modal-conservacao').classList.toggle('hidden', !cons);
+
   // Aviso de antecedência / unidades restantes
   const aviso = document.getElementById('modal-aviso');
   const partes = [];
@@ -1147,15 +1181,16 @@ function faixasDesconto() {
   ];
 }
 function renderFaixasDesconto() {
+  const extra = S.modalProduto ? adicionalAvulso(S.modalProduto) : 0;
   document.getElementById('modal-discount-tiers').innerHTML = faixasDesconto().map(t =>
-    `<span>${t.qtd_max ? `${t.qtd_min}–${t.qtd_max}` : `${t.qtd_min}+`} unid. → <strong>${fmt(+t.preco_unitario)}</strong> cada</span>`
+    `<span>${t.qtd_max ? `${t.qtd_min}–${t.qtd_max}` : `${t.qtd_min}+`} unid. → <strong>${fmt(+t.preco_unitario + extra)}</strong> cada</span>`
   ).join('');
 }
 
 function precoModalUnit() {
   const p = S.modalProduto;
   if (p.tipo === 'avulso') {
-    return p.is_especial_mes ? +p.preco : getPrecoAvulso(totalAvulsoQtd() + S.modalQty);
+    return p.is_especial_mes ? +p.preco : getPrecoAvulso(totalAvulsoQtd() + S.modalQty) + adicionalAvulso(p);
   }
   const vars = variacoesDe(p);
   if (vars) return S.modalVar ? +S.modalVar.preco : Math.min(...vars.map(v => +v.preco));
@@ -1169,7 +1204,7 @@ function updateModalPrice() {
     const totalQtd = totalAvulsoQtd() + S.modalQty;
     const nextTier = faixasDesconto().find(t => t.qtd_min > totalQtd);
     const nextEl = document.getElementById('modal-discount-next');
-    if (nextEl) nextEl.textContent = nextTier ? `Mais ${nextTier.qtd_min - totalQtd} unid. para ${fmt(+nextTier.preco_unitario)}/un.` : '';
+    if (nextEl) nextEl.textContent = nextTier ? `Mais ${nextTier.qtd_min - totalQtd} unid. para ${fmt(+nextTier.preco_unitario + adicionalAvulso(p))}/un.` : '';
   }
   const vv = variacoesDe(p);
   const semTamanho = vv && !S.modalVar && new Set(vv.map(v => +v.preco)).size > 1;
@@ -1236,7 +1271,10 @@ function openBoxModal(produto) {
         <div class="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0" style="background:#e2d4c4;">
           <img src="${p.imagem_url||''}" alt="${p.nome}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/80x80/e2d4c4/8c4820?text=🍫'">
         </div>
-        <p class="font-fig text-marrom-dk text-sm font-semibold">${p.nome}</p>
+        <div>
+          <p class="font-fig text-marrom-dk text-sm font-semibold">${p.nome}</p>
+          ${adicionalAvulso(p) > 0 ? `<p class="font-fig text-marrom-dk/60 text-xs">+ ${fmt(adicionalAvulso(p))} por unidade</p>` : ''}
+        </div>
       </div>
       <div class="flex items-center gap-2">
         <button class="qty-btn w-8 h-8 rounded-lg bg-cream font-bold text-marrom-dk flex items-center justify-center" onclick="boxQty('${p.id}',-1)">−</button>
@@ -1651,7 +1689,7 @@ function renderDates() {
   );
 
   document.getElementById('co-dates-title').textContent = retirada ? 'Escolha o dia da retirada:' : 'Escolha o dia da entrega:';
-  const avisos = [retirada ? 'Retiradas todos os dias, menos segunda.' : 'Entregas de terça a sábado.'];
+  const avisos = [retirada ? 'Retiradas todos os dias, menos 25, 28 e 31.' : 'Entregas de terça a sábado.'];
   if (ant) avisos.push(`As sobremesas de Natal precisam de ${ant} dias de antecedência, por isso as datas começam mais tarde.`);
   hint.textContent = avisos.join(' ');
   hint.classList.remove('hidden');
@@ -1750,9 +1788,30 @@ function renderSummary() {
         ${cd.observacao ? `<p><span class="text-marrom-dk/50">Obs:</span> ${cd.observacao}</p>` : ''}
       </div>
     </div>`;
+  renderAvisoValidade();
+}
+
+// Mesmo aviso do site de brindes, adaptado ao que está no pedido
+function renderAvisoValidade() {
+  const catDe = id => (S.produtos.find(p => p.id === id) || {}).categoria_slug;
+  const temPao = S.carrinho.some(i => i.tipo === 'caixa' || i.tipo === 'avulso');
+  const temSobremesa = S.carrinho.some(i => catDe(i.produto_id) === 'sobremesas-natal');
+  const partes = [];
+  if (temPao) partes.push('Os pães de mel são feitos na véspera da retirada ou da entrega. Maracujá e laranja duram 7 dias; os demais sabores, 12 dias.');
+  if (temSobremesa) partes.push('As sobremesas de Natal duram 3 dias e devem ficar sempre na geladeira.');
+  if (partes.length) partes.push('Consumir dentro da validade é responsabilidade de quem compra.');
+  document.getElementById('co-validade-txt').textContent = partes.join(' ');
+  document.getElementById('co-validade').classList.toggle('hidden', partes.length === 0);
+  document.getElementById('co-validade-ok').checked = false;
 }
 
 async function finalizarPedido() {
+  if (!document.getElementById('co-validade').classList.contains('hidden') &&
+      !document.getElementById('co-validade-ok').checked) {
+    showToast('Confirme que leu o aviso de validade', 'erro');
+    document.getElementById('co-validade').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
   const btn = document.getElementById('co-zap-btn');
   const btnHtml = btn.innerHTML;
   btn.textContent = 'Enviando...'; btn.disabled = true;
