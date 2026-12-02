@@ -109,7 +109,9 @@
 
     /* Grain */
     .grain::before { content:''; position:absolute; inset:0; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"); background-size:300px; pointer-events:none; z-index:0; opacity:.5; }
-  </style>
+    #modal-img-wrap { aspect-ratio: 4 / 5; }
+  @media (min-width: 640px) { #modal-img-wrap { aspect-ratio: 1 / 1; } }
+</style>
 </head>
 <body>
 
@@ -287,8 +289,8 @@
           </button>
         </div>
         <!-- image -->
-        <div id="modal-img-wrap" class="relative rounded-2xl overflow-hidden mb-5" style="height:min(50vh,440px);background:#f5ede0;">
-          <img id="modal-img" src="" alt="" class="w-full h-full" style="object-fit:contain;">
+        <div id="modal-img-wrap" class="relative rounded-2xl overflow-hidden mb-5" style="background:#f5ede0;">
+          <img id="modal-img" src="" alt="" class="w-full h-full" style="object-fit:cover;">
           <span id="modal-tag" class="hidden absolute top-3 left-3 font-fig text-xs font-semibold px-3 py-1 rounded-full text-white"></span>
         </div>
         <!-- desc -->
@@ -676,6 +678,13 @@ function qtdNoCarrinho(produtoId) {
 // Foto inteira para a janela do produto (o card usa o recorte quadrado em imagem_url)
 function fotoCompleta(p) {
   return (p && p.config && p.config.foto) || (p && p.imagem_url) || 'https://placehold.co/600x400';
+}
+
+// Janela do produto: a foto preenche o quadro, sem faixas nas laterais.
+// Celular: quadro 4:5 com a foto vertical. Tela maior: quadro quadrado com o recorte quadrado do card.
+const MQ_MODAL_QUADRADO = window.matchMedia('(min-width: 640px)');
+function fotoModal(p) {
+  return MQ_MODAL_QUADRADO.matches ? (p.imagem_url || fotoCompleta(p)) : fotoCompleta(p);
 }
 // "Escolha o tamanho" (bolos) ou o rótulo do cadastro, ex.: "Escolha o sabor" (barrinhas)
 function rotuloVariacao(p) {
@@ -1108,7 +1117,7 @@ function openProductModal(produtoId) {
   document.getElementById('modal-categoria').textContent = catName(p.categoria_slug);
   document.getElementById('modal-nome').textContent = p.nome;
   document.getElementById('modal-subtitulo').textContent = p.subtitulo || '';
-  document.getElementById('modal-img').src = fotoCompleta(p);
+  document.getElementById('modal-img').src = fotoModal(p);
   document.getElementById('modal-img').alt = p.nome;
   document.getElementById('modal-desc').textContent = p.descricao || '';
 
@@ -1142,7 +1151,7 @@ function openProductModal(produtoId) {
         S.modalVar = v;
         varBox.querySelectorAll('.var-btn').forEach(x => { x.style.background=''; x.style.borderColor=''; });
         b.style.background = '#ffcc1c33'; b.style.borderColor = '#ffcc1c';
-        document.getElementById('modal-img').src = v.imagem || fotoCompleta(p);
+        document.getElementById('modal-img').src = v.imagem || fotoModal(p);
         updateModalPrice();
       };
       varBox.appendChild(b);
