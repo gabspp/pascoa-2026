@@ -576,6 +576,7 @@
 
         <!-- Step 6: Confirmation -->
         <div id="co-panel-6" class="checkout-panel">
+         <div id="co-final-form">
           <div class="bg-white rounded-2xl p-4 mb-4 flex flex-col gap-2 text-sm font-fig text-marrom-dk/80">
             <div id="co-summary"></div>
           </div>
@@ -595,6 +596,19 @@
             <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
             Enviar pelo WhatsApp
           </button>
+          <!-- Plano B: o servidor não respondeu depois das novas tentativas -->
+          <div id="co-plano-b" class="hidden mt-4 bg-white border border-marrom/15 rounded-2xl p-4 text-center">
+            <p class="font-fig text-marrom-dk text-sm leading-relaxed">Não conseguimos registrar seu pedido agora. Tente de novo ou mande o pedido direto pelo WhatsApp que a gente confirma por lá.</p>
+            <a id="co-plano-b-link" href="#" class="btn inline-block mt-3 font-fig font-semibold text-verde-dk underline underline-offset-4">Enviar pelo WhatsApp mesmo assim</a>
+          </div>
+         </div>
+         <!-- Pedido registrado: aparece enquanto o WhatsApp abre, com botão caso ele não abra -->
+         <div id="co-final-ok" class="hidden text-center py-6">
+          <p class="font-pipo font-bold text-marrom-dk text-2xl mb-2">Pedido registrado!</p>
+          <p class="font-fig text-marrom-dk/70 text-sm leading-relaxed mb-6">Agora é só enviar a mensagem no WhatsApp para a gente confirmar o seu pedido.</p>
+          <a id="co-final-ok-link" href="#" class="btn w-full bg-verde text-white font-pipo font-bold text-lg py-4 rounded-2xl flex items-center justify-center gap-3" style="box-shadow:0 6px 20px rgba(150,204,112,.4);">Abrir o WhatsApp</a>
+          <p class="font-fig text-marrom-dk/50 text-xs mt-3">Se o WhatsApp não abrir sozinho, toque no botão.</p>
+         </div>
         </div>
 
       </div>
@@ -1608,12 +1622,7 @@ async function coStep2Continue() {
   const btn = document.querySelector('#co-panel-2 button');
   btn.textContent = 'Salvando...'; btn.disabled = true;
   try {
-    const { data, error } = await sb.rpc('checkout_iniciar', {
-      p_nome: nome, p_whatsapp: zap, p_subtotal: getTotal(),
-    });
-    if (error) throw error;
-    S.pedidoId = data.pedido_id;
-    S.token    = data.token;
+    await criarPedido({ aoTentarDeNovo: () => { btn.textContent = 'Tentando de novo...'; } });
     coNext();
   } catch(e) {
     console.error(e);
@@ -1628,11 +1637,57 @@ const LOJAS_RETIRADA = {
   'retirada-catete': 'loja do Catete — R. Arthur Bernardes, 26, loja B',
 };
 
-// Grava o andamento do checkout (falha aqui não trava o cliente)
-async function salvarEtapa(dados) {
-  if (!S.pedidoId || !S.token) return;
-  const { error } = await sb.rpc('checkout_atualizar', { p_id: S.pedidoId, p_token: S.token, p_dados: dados });
-  if (error) console.warn('salvarEtapa', error);
+// Grava o andamento do checkout em segundo plano, em fila (o cliente não espera).
+// É só o registro de onde o cliente parou: a finalização manda de novo todos os dados.
+let filaEtapas = Promise.resolve();
+function salvarEtapa(dados) {
+  if (!S.pedidoId || !S.token) return filaEtapas;
+  const p_id = S.pedidoId, p_token = S.token;
+  filaEtapas = filaEtapas
+    .then(() => sb.rpc('checkout_atualizar', { p_id, p_token, p_dados: dados }))
+    .then(res => { if (res && res.error) console.warn('salvarEtapa', res.error); })
+    .catch(e => console.warn('salvarEtapa', e));
+  return filaEtapas;
+}
+
+// ── CHAMADAS AO SERVIDOR COM NOVAS TENTATIVAS ────────────────────────────────
+// Falha de rede, servidor lento ou fora do ar: espera um pouco e tenta de novo.
+// Erros de regra (esgotado, data indisponível...) voltam na hora, sem nova tentativa.
+function erroDeRede(err) {
+  if (!err) return false;
+  const cod = String(err.code || '');
+  return !cod || cod === '57014' || cod === 'PGRST000' || cod === 'PGRST001' || cod === 'PGRST002';
+}
+async function rpcComTentativas(fn, args, { tentativas = 3, timeoutMs = 10000, aoTentarDeNovo } = {}) {
+  let ultimoErro;
+  for (let t = 1; t <= tentativas; t++) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      const { data, error } = await sb.rpc(fn, args).abortSignal(ctrl.signal);
+      if (!error) return data;
+      ultimoErro = error;
+      if (!erroDeRede(error)) break;
+    } catch (e) {
+      ultimoErro = e;
+    } finally {
+      clearTimeout(timer);
+    }
+    if (t < tentativas) {
+      if (aoTentarDeNovo) aoTentarDeNovo(t);
+      await new Promise(r => setTimeout(r, 1000 * t));
+    }
+  }
+  throw ultimoErro;
+}
+
+// Cria o rascunho do pedido (cliente + pedido) e guarda id e token
+async function criarPedido(opcoes) {
+  const data = await rpcComTentativas('checkout_iniciar', {
+    p_nome: S.checkoutData.nome, p_whatsapp: S.checkoutData.whatsapp, p_subtotal: getTotal(),
+  }, opcoes);
+  S.pedidoId = data.pedido_id;
+  S.token    = data.token;
 }
 function isRet(mode) { return mode && mode.startsWith('retirada'); }
 
@@ -1712,7 +1767,7 @@ async function coStep3Continue() {
       frete: S.checkoutData.frete,
       frete_a_confirmar: S.checkoutData.frete_a_confirmar || false,
     });
-    await salvarEtapa(patch);
+    salvarEtapa(patch);
   }
   coNext();
 }
@@ -1771,7 +1826,7 @@ function renderDates() {
 async function coStep4Continue() {
   if (!selectedDate) { showToast('Selecione uma data', 'erro'); return; }
   S.checkoutData.data_entrega = selectedDate;
-  await salvarEtapa({ status: 'data_selecionada', data_entrega: selectedDate });
+  salvarEtapa({ status: 'data_selecionada', data_entrega: selectedDate });
   coNext();
 }
 
@@ -1789,7 +1844,7 @@ async function coStep5Continue() {
   if (!pagamentoMode) { showToast('Selecione a forma de pagamento', 'erro'); return; }
   S.checkoutData.pagamento = pagamentoMode;
   S.checkoutData.observacao = document.getElementById('co-obs').value.trim();
-  await salvarEtapa({
+  salvarEtapa({
     status: 'pagamento_selecionado',
     pagamento: pagamentoMode,
     observacao: S.checkoutData.observacao,
@@ -1798,6 +1853,9 @@ async function coStep5Continue() {
 }
 
 function renderSummary() {
+  document.getElementById('co-final-form').classList.remove('hidden');
+  document.getElementById('co-final-ok').classList.add('hidden');
+  document.getElementById('co-plano-b').classList.add('hidden');
   const cd = S.checkoutData;
   const total = getTotal();
   const freteVal = (!isRet(cd.tipo_entrega) && cd.frete != null) ? cd.frete : 0;
@@ -1854,6 +1912,44 @@ function renderAvisoValidade() {
   document.getElementById('co-validade-ok').checked = false;
 }
 
+// Todos os dados do fechamento, para gravar junto com a finalização
+function dadosDoFechamento() {
+  const cd = S.checkoutData;
+  const d = {
+    tipo_entrega: cd.tipo_entrega || null,
+    data_entrega: cd.data_entrega || null,
+    pagamento: cd.pagamento || null,
+    observacao: cd.observacao || '',
+    subtotal: getTotal(),
+  };
+  if (cd.tipo_entrega === 'entrega') {
+    Object.assign(d, {
+      cep: cd.cep || null, logradouro: cd.logradouro || null, numero: cd.numero || null,
+      complemento: cd.complemento || null, bairro: cd.bairro || null, cidade: cd.cidade || null,
+      estado: cd.estado || null, frete: cd.frete ?? null, frete_a_confirmar: !!cd.frete_a_confirmar,
+    });
+  }
+  return d;
+}
+
+async function finalizarNoServidor(itens, total, opcoes) {
+  const args = { p_id: S.pedidoId, p_token: S.token, p_itens: itens, p_total: total };
+  try {
+    return await rpcComTentativas('checkout_finalizar', { ...args, p_dados: dadosDoFechamento() }, opcoes);
+  } catch (e) {
+    // Banco ainda sem a versão nova da função: grava os dados antes e finaliza do jeito antigo
+    if (e && e.code === 'PGRST202') {
+      await rpcComTentativas('checkout_atualizar', { p_id: S.pedidoId, p_token: S.token, p_dados: dadosDoFechamento() }, opcoes);
+      return await rpcComTentativas('checkout_finalizar', args, opcoes);
+    }
+    throw e;
+  }
+}
+
+function codigoDoErro(e) {
+  return String((e && e.message) || '').split(':')[0];
+}
+
 async function finalizarPedido() {
   if (!document.getElementById('co-validade').classList.contains('hidden') &&
       !document.getElementById('co-validade-ok').checked) {
@@ -1864,12 +1960,15 @@ async function finalizarPedido() {
   const btn = document.getElementById('co-zap-btn');
   const btnHtml = btn.innerHTML;
   btn.textContent = 'Enviando...'; btn.disabled = true;
+  document.getElementById('co-plano-b').classList.add('hidden');
+  const opcoes = { aoTentarDeNovo: () => { btn.textContent = 'Tentando de novo...'; } };
+
+  const cd = S.checkoutData;
+  const total = getTotal();
+  const frete = isRet(cd.tipo_entrega) ? 0 : (cd.frete || 0);
+  const zapUrl = buildZapMsg(cd, total, frete);   // montada antes de limpar o carrinho
 
   try {
-    if (!S.pedidoId || !S.token) throw new Error('SEM_PEDIDO');
-    const cd = S.checkoutData;
-    const total = getTotal();
-    const frete = isRet(cd.tipo_entrega) ? 0 : (cd.frete || 0);
     const itens = S.carrinho.map(item => ({
       tipo: item.tipo,
       produto_id: item.produto_id,
@@ -1881,26 +1980,37 @@ async function finalizarPedido() {
       config_caixa: item.tipo === 'caixa' ? { tamanho: item.tamanho, itens: item.itens } : null,
     }));
 
-    // Confere data, antecedência e estoque no servidor; grava itens; gera o código
-    const { data, error } = await sb.rpc('checkout_finalizar', {
-      p_id: S.pedidoId, p_token: S.token, p_itens: itens, p_total: total + frete,
-    });
-    if (error) throw error;
+    // Sem rascunho (página recarregada, pedido excluído...): cria outro na hora, sem incomodar o cliente
+    if (!S.pedidoId || !S.token) await criarPedido(opcoes);
+    try {
+      await finalizarNoServidor(itens, total + frete, opcoes);
+    } catch (e) {
+      if (codigoDoErro(e) !== 'PEDIDO_NAO_ENCONTRADO') throw e;
+      await criarPedido(opcoes);
+      await finalizarNoServidor(itens, total + frete, opcoes);
+    }
 
-    const zapUrl = buildZapMsg(data.codigo, cd, total, frete);
     S.carrinho = [];
     saveCarrinho();
+    updateCartBadge();
     S.pedidoId = null; S.token = null;
-    window.location.href = zapUrl;
+    mostrarPedidoRegistrado(zapUrl);
+    setTimeout(() => { window.location.href = zapUrl; }, 400);
   } catch(e) {
     console.error(e);
-    await tratarErroFinalizar(e);
     btn.innerHTML = btnHtml;
     btn.disabled = false;
+    await tratarErroFinalizar(e, zapUrl);
   }
 }
 
-async function tratarErroFinalizar(e) {
+function mostrarPedidoRegistrado(zapUrl) {
+  document.getElementById('co-final-form').classList.add('hidden');
+  document.getElementById('co-final-ok-link').href = zapUrl;
+  document.getElementById('co-final-ok').classList.remove('hidden');
+}
+
+async function tratarErroFinalizar(e, zapUrl) {
   const [codigo, nome, valor] = String((e && e.message) || '').split(':');
   if (codigo === 'ESGOTADO') {
     await atualizarEstoque();
@@ -1919,15 +2029,22 @@ async function tratarErroFinalizar(e) {
     S.checkoutStep = 2; coNext();
   } else if (codigo === 'PEDIDOS_ENCERRADOS') {
     showToast('As encomendas de Natal estão encerradas.', 'erro');
-  } else if (codigo === 'SEM_PEDIDO' || codigo === 'PEDIDO_NAO_ENCONTRADO') {
-    showToast('Seus dados não foram salvos. Preencha de novo, por favor.', 'erro');
-    S.checkoutStep = 1; coNext();
+  } else if (codigo === 'CARRINHO_VAZIO') {
+    showToast('Seu pedido está vazio.', 'erro');
   } else {
-    showToast('Não foi possível enviar o pedido. Tente de novo em instantes.', 'erro');
+    // Rede ou servidor: depois das novas tentativas, oferece mandar direto pelo WhatsApp
+    document.getElementById('co-plano-b-link').href = zapUrl;
+    document.getElementById('co-plano-b').classList.remove('hidden');
+    document.getElementById('co-plano-b').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 }
 
-function buildZapMsg(codigo, cd, subtotal, frete) {
+// Sabor do pão de mel dentro da caixa, sem o "Pão de mel" do começo ("Pão de mel Cajutella" → "Cajutella")
+function saborCurto(nome) {
+  return String(nome || '').replace(/^p[ãa]o de mel\s+/i, '');
+}
+
+function buildZapMsg(cd, subtotal, frete) {
   const dtFormatted = cd.data_entrega
     ? new Date(cd.data_entrega + 'T12:00:00').toLocaleDateString('pt-BR')
     : '—';
@@ -1936,12 +2053,12 @@ function buildZapMsg(codigo, cd, subtotal, frete) {
     : `${cd.logradouro}, ${cd.numero}${cd.complemento ? ', ' + cd.complemento : ''}, ${cd.bairro}, ${cd.cidade} — ${cd.estado}`;
   const dataStr = dtFormatted + (cd.horario ? ` (${cd.horario})` : '');
   const freteStr = cd.frete_a_confirmar ? 'A confirmar' : fmt(frete);
-  const pagStr = cd.pagamento === 'pix' ? 'PIX' : 'Cartao de Credito';
+  const pagStr = cd.pagamento === 'pix' ? 'PIX' : 'Cartão de crédito';
   const zapFormatted = formatZap(cd.whatsapp);
 
-  let itensStr = S.carrinho.map(item => {
+  const itensStr = S.carrinho.map(item => {
     if (item.tipo === 'caixa') {
-      const sabores = item.itens.map(i => `${i.nome} x ${i.qtd || i.quantidade}`).join(', ');
+      const sabores = item.itens.map(i => `${i.qtd || i.quantidade}x ${saborCurto(i.nome)}`).join(', ');
       return `• ${item.quantidade}x ${item.nome} (${sabores}) — ${fmt(item.preco_total)}`;
     }
     return `• ${item.quantidade}x ${item.nome} — ${fmt(item.preco_total)}`;
@@ -1949,8 +2066,7 @@ function buildZapMsg(codigo, cd, subtotal, frete) {
 
   const totalFinal = subtotal + (!isRet(cd.tipo_entrega) ? (cd.frete || 0) : 0);
 
-  let msg = `Pedido de Natal - Santo Favo\n`;
-  msg += `*Codigo:* ${codigo}\n\n`;
+  let msg = `Pedido de Natal - Santo Favo\n\n`;
   msg += `*Cliente:* ${cd.nome}\n`;
   msg += `*WhatsApp:* ${zapFormatted}\n\n`;
   msg += `*Itens:*\n${itensStr}\n\n`;
@@ -1962,11 +2078,10 @@ function buildZapMsg(codigo, cd, subtotal, frete) {
   msg += `*Pagamento:* ${pagStr}`;
   if (cd.observacao) msg += `\n*Obs:* ${cd.observacao}`;
 
-  const encoded = encodeURIComponent(msg);
-  const url = `https://wa.me/${ZAP_NUMBER}?text=${encoded}`;
-  // Truncate if too long (max ~4096 chars in url)
+  const url = `https://wa.me/${ZAP_NUMBER}?text=${encodeURIComponent(msg)}`;
+  // Mensagem longa demais para um link: manda o resumo
   if (url.length > 4096) {
-    const short = `Pedido de Natal - Santo Favo\n*Codigo:* ${codigo}\n\n*Cliente:* ${cd.nome}\n*WhatsApp:* ${zapFormatted}\n\n(${S.carrinho.length} item(ns)) — Total: ${fmt(totalFinal)}\n\n*Data:* ${dataStr}\n*Entrega:* ${endStr}`;
+    const short = `Pedido de Natal - Santo Favo\n\n*Cliente:* ${cd.nome}\n*WhatsApp:* ${zapFormatted}\n\n(${S.carrinho.length} itens) — Total: ${fmt(totalFinal)}\n\n*Data:* ${dataStr}\n*Entrega:* ${endStr}`;
     return `https://wa.me/${ZAP_NUMBER}?text=${encodeURIComponent(short)}`;
   }
   return url;
