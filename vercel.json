@@ -3,6 +3,10 @@
     { "source": "/design-refs/:path*", "destination": "/", "permanent": false }
   ],
   "rewrites": [
+    { "source": "/loja", "destination": "/loja.html" },
+    { "source": "/informacoes", "destination": "/informacoes.html" },
+    { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/privacidade", "destination": "/privacidade.html" },
     { "source": "/beatrizcypriano", "destination": "/beatrizcypriano.html" },
     { "source": "/brindes-2026", "destination": "https://brindes-cooporativos.vercel.app/brindes-2026" },
     { "source": "/brindes-2026/:path*", "destination": "https://brindes-cooporativos.vercel.app/brindes-2026/:path*" },
