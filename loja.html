@@ -1843,9 +1843,12 @@ function renderAvisoValidade() {
   const temPao = S.carrinho.some(i => i.tipo === 'caixa' || i.tipo === 'avulso');
   const temSobremesa = S.carrinho.some(i => catDe(i.produto_id) === 'sobremesas-natal');
   const partes = [];
-  if (temPao) partes.push('Validade dos pães de mel a partir da fabricação: maracujá e laranja, 7 dias; os demais sabores, 12 dias.');
-  if (temSobremesa) partes.push('As sobremesas de Natal duram 3 dias e devem ficar sempre na geladeira.');
-  if (partes.length) partes.push('Consumir dentro da validade é responsabilidade de quem compra.');
+  // Só aparece em pedidos com caixinhas ou pães de mel (as sobremesas já avisam no card e na janela do produto)
+  if (temPao) {
+    partes.push('Validade dos pães de mel a partir da fabricação: maracujá e laranja, 7 dias; os demais sabores, 12 dias.');
+    if (temSobremesa) partes.push('As sobremesas de Natal duram 3 dias e devem ficar sempre na geladeira.');
+    partes.push('Consumir dentro da validade é responsabilidade de quem compra.');
+  }
   document.getElementById('co-validade-txt').textContent = partes.join(' ');
   document.getElementById('co-validade').classList.toggle('hidden', partes.length === 0);
   document.getElementById('co-validade-ok').checked = false;
