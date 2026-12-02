@@ -813,7 +813,7 @@ function useDemoData() {
     { id:'a1', categoria_slug:'pao-de-mel-avulso', tipo:'avulso', nome:'Pão de mel doce de leite com nozes', subtitulo:'Validade: 12 dias', descricao:'Recheio de doce de leite e nozes.', preco:11, imagem_url:'img/dln_quadrado.jpg', cor_header:'amarelo', ativo:true },
     { id:'a2', categoria_slug:'pao-de-mel-avulso', tipo:'avulso', nome:'Pão de mel caramelo salgado', subtitulo:'Validade: 12 dias', descricao:'Recheio de caramelo salgado.', preco:11, imagem_url:'img/car_quadrado.jpg', cor_header:'amarelo', ativo:true },
     { id:'a3', categoria_slug:'pao-de-mel-avulso', tipo:'avulso', nome:'Pão de mel maracujá', subtitulo:'Validade: 7 dias', descricao:'Recheio de maracujá.', preco:11, imagem_url:'img/mar_quadrado.jpg', cor_header:'amarelo', ativo:true },
-    { id:'a4', categoria_slug:'pao-de-mel-avulso', tipo:'avulso', nome:'Pão de mel damasco', subtitulo:'Validade: 12 dias', descricao:'Recheio de damasco.', preco:12, imagem_url:'img/natal/quadrado/pao_de_mel_damasco.jpg', cor_header:'amarelo', ativo:true },
+    { id:'a4', categoria_slug:'pao-de-mel-avulso', tipo:'avulso', nome:'Pão de mel damasco', subtitulo:'Validade: 12 dias', descricao:'Recheio de damasco.', preco:12, is_especial_mes:true, imagem_url:'img/natal/quadrado/pao_de_mel_damasco.jpg', cor_header:'amarelo', ativo:true },
     { id:'b1', categoria_slug:'bolos', tipo:'simples', nome:'Bolo de chocolate', subtitulo:'P (15 cm) ou G (25 cm)', descricao:'Bolo de chocolate Santo Favo.', imagem_url:'img/natal/quadrado/bolo_chocolate.jpg', cor_header:'marrom', ativo:true,
       config:{ foto:'img/natal/card/bolo_chocolate.jpg', variacoes:[{nome:'P',descricao:'15 cm',preco:90},{nome:'G',descricao:'25 cm',preco:160}] } },
     { id:'b2', categoria_slug:'bolos', tipo:'simples', nome:'Bolo de pão de mel', subtitulo:'P (15 cm) ou G (25 cm)', descricao:'Bolo de pão de mel Santo Favo.', imagem_url:'img/natal/quadrado/bolo_pao_de_mel.jpg', cor_header:'amarelo', ativo:true,
@@ -1003,11 +1003,12 @@ function getPrecoAvulso(qtd) {
   return 11.00;
 }
 
-// Sabor com preço acima da base (ex.: damasco a R$ 12 quando a base é R$ 11):
-// a diferença se soma ao preço de qualquer faixa de desconto e ao preço dentro das caixas.
+// Diferença entre o preço do sabor e o preço base (ex.: damasco R$ 12 com base R$ 11 → R$ 1).
+// Sabores de preço fixo (is_especial_mes, como o damasco) ficam fora das faixas de desconto
+// e usam o próprio preço; o adicional aparece na montagem das caixas.
 function adicionalAvulso(prodOuId) {
   const p = (prodOuId && typeof prodOuId === 'object') ? prodOuId : S.produtos.find(x => x.id === prodOuId);
-  if (!p || p.preco == null || p.is_especial_mes) return 0;
+  if (!p || p.preco == null) return 0;
   return Math.max(0, +((+p.preco) - getPrecoAvulso(1)).toFixed(2));
 }
 

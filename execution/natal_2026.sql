@@ -568,3 +568,7 @@ UPDATE faqs SET resposta = 'Você escolhe o tamanho (3, 6, 9 ou 15 pães de mel)
 WHERE campanha = 'natal-2026' AND pergunta = 'Como funciona a caixinha para presente?';
 
 COMMIT;
+
+-- ===== Ajustes de 02/12: damasco a R$ 12 fixo =====
+UPDATE produtos SET preco = 12, is_especial_mes = TRUE
+WHERE campanha = 'natal-2026' AND nome = 'Pão de mel damasco';

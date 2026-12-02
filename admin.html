@@ -493,7 +493,7 @@ function renderProdutos() {
           const e = estoque[p.id];
           const detalhes = [
             p.tipo,
-            p.is_especial_mes ? 'especial do mês' : '',
+            p.is_especial_mes ? 'preço fixo, sem desconto por quantidade' : '',
             p.antecedencia_dias ? `${p.antecedencia_dias} dias de antecedência` : '',
             e ? `vendidos ${e.vendidos} de ${e.limite} (restam ${e.restante})` : '',
           ].filter(Boolean).join(' · ');
