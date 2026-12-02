@@ -863,7 +863,9 @@ function processPendingAdd() {
 // ── CATEGORY BAR ─────────────────────────────────────────────────────────────
 function buildCategoryBar() {
   const bar = document.getElementById('cat-bar');
-  S.categorias.forEach(cat => {
+  // Mesma ordem da view "Todos" (CAT_ORDER); categorias fora da lista vão no fim
+  const pos = slug => { const i = CAT_ORDER.indexOf(slug); return i < 0 ? 99 : i; };
+  [...S.categorias].sort((a, b) => pos(a.slug) - pos(b.slug)).forEach(cat => {
     const btn = document.createElement('button');
     btn.className = 'cat-btn flex-shrink-0 border-2 border-marrom/20 text-marrom-dk font-fig text-sm px-4 py-1.5 rounded-full';
     btn.textContent = cat.nome;
