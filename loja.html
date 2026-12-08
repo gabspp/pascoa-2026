@@ -529,7 +529,7 @@
                 <input id="co-numero" type="text" placeholder="Número" class="w-28 border-2 border-marrom/20 rounded-xl px-4 py-2.5 font-fig text-marrom-dk bg-white focus:border-amarelo outline-none text-sm" style="transition:border-color .15s;">
                 <input id="co-complemento" type="text" placeholder="Complemento" class="flex-1 border-2 border-marrom/20 rounded-xl px-4 py-2.5 font-fig text-marrom-dk bg-white focus:border-amarelo outline-none text-sm" style="transition:border-color .15s;">
               </div>
-              <input id="co-bairro" type="text" placeholder="Bairro" class="w-full border-2 border-marrom/20 rounded-xl px-4 py-2.5 font-fig text-marrom-dk bg-white focus:border-amarelo outline-none text-sm" style="transition:border-color .15s;">
+              <input id="co-bairro" type="text" placeholder="Bairro" onchange="calcularFrete(this.value.trim())" class="w-full border-2 border-marrom/20 rounded-xl px-4 py-2.5 font-fig text-marrom-dk bg-white focus:border-amarelo outline-none text-sm" style="transition:border-color .15s;">
               <!-- Frete result -->
               <div id="co-frete-result" class="hidden bg-verde/15 border border-verde/30 rounded-xl px-4 py-2.5">
                 <p id="co-frete-text" class="font-fig text-marrom-dk text-sm"></p>
@@ -1721,53 +1721,99 @@ function onCepInput(el) {
   let v = el.value.replace(/\D/g,'');
   if (v.length > 5) v = v.slice(0,5) + '-' + v.slice(5,8);
   el.value = v;
+  // Busca sozinho quando o CEP fica completo (o cliente não precisa clicar em "Buscar")
+  const cep = v.replace(/\D/g,'');
+  if (cep.length === 8 && cep !== S.checkoutData.cepBuscado) buscarCEP();
 }
 
+const normBairro = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+
+// Calcula o frete pelo bairro digitado (ou vindo do CEP) e mostra para o cliente
+async function calcularFrete(bairro) {
+  const freteResult = document.getElementById('co-frete-result');
+  const freteText   = document.getElementById('co-frete-text');
+  S.checkoutData.freteBairro = normBairro(bairro);
+  if (!bairro) {
+    S.checkoutData.frete = null;
+    S.checkoutData.frete_a_confirmar = true;
+    freteResult.classList.add('hidden');
+    return;
+  }
+  let valor = null;
+  try {
+    const { data } = await sb.from('frete_bairros').select('valor').eq('bairro', normBairro(bairro)).maybeSingle();
+    valor = data?.valor ?? null;
+  } catch (e) { console.warn('frete', e); }
+  freteResult.classList.remove('hidden');
+  if (valor != null) {
+    S.checkoutData.frete = valor;
+    S.checkoutData.frete_a_confirmar = false;
+    freteText.textContent = `Frete para ${bairro}: ${fmt(valor)}`;
+  } else {
+    S.checkoutData.frete = null;
+    S.checkoutData.frete_a_confirmar = true;
+    freteText.textContent = `Frete para ${bairro}: a confirmar com nossa equipe`;
+  }
+}
+
+// Preenche rua, bairro, cidade e estado pelo CEP. O cliente pode corrigir os campos depois.
 async function buscarCEP() {
   const cep = document.getElementById('co-cep').value.replace(/\D/g,'');
-  if (cep.length !== 8) { showToast('CEP inválido', 'erro'); return; }
+  if (cep.length !== 8) { showToast('CEP inválido', 'erro'); return false; }
+  S.checkoutData.cepBuscado = cep;   // não repete a busca (nem o aviso de erro) para o mesmo CEP
+  const elRua = document.getElementById('co-logradouro');
+  const elBairro = document.getElementById('co-bairro');
   try {
     const via = await fetch(`https://viacep.com.br/ws/${cep}/json/`).then(r=>r.json());
-    if (via.erro) throw new Error('CEP não encontrado');
-    document.getElementById('co-logradouro').value = via.logradouro || '';
-    document.getElementById('co-bairro').value = via.bairro || '';
-
-    // Lookup frete
-    const bairroNorm = (via.bairro||'').toLowerCase()
-      .normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
-    const { data: freteData } = await sb.from('frete_bairros')
-      .select('valor').eq('bairro', bairroNorm).maybeSingle();
-
-    const freteResult = document.getElementById('co-frete-result');
-    const freteText   = document.getElementById('co-frete-text');
-    freteResult.classList.remove('hidden');
-    if (freteData?.valor != null) {
-      S.checkoutData.frete = freteData.valor;
-      S.checkoutData.frete_a_confirmar = false;
-      freteText.textContent = `Frete para ${via.bairro}: ${fmt(freteData.valor)}`;
-    } else {
-      S.checkoutData.frete = null;
-      S.checkoutData.frete_a_confirmar = true;
-      freteText.textContent = `Frete para ${via.bairro}: a confirmar com nossa equipe`;
-    }
-    S.checkoutData.logradouro = via.logradouro;
-    S.checkoutData.bairro = via.bairro;
-    S.checkoutData.cidade = via.localidade;
-    S.checkoutData.estado = via.uf;
-    S.checkoutData.cep = cep;
+    if (via.erro) throw new Error('CEP não encontrado. Confira o número ou preencha o endereço.');
+    S.checkoutData.cep    = cep;
+    S.checkoutData.cidade = via.localidade || null;
+    S.checkoutData.estado = via.uf || null;
+    // CEP geral (sem rua) não apaga o que o cliente já digitou
+    if (via.logradouro) elRua.value = via.logradouro;
+    if (via.bairro)     elBairro.value = via.bairro;
+    await calcularFrete(elBairro.value.trim());
+    (elRua.value.trim() ? document.getElementById('co-numero') : elRua).focus();
+    return true;
   } catch(e) {
+    S.checkoutData.cep = null; S.checkoutData.cidade = null; S.checkoutData.estado = null;
     showToast(e.message || 'Erro ao buscar CEP', 'erro');
+    return false;
   }
+}
+
+// Endereço em uma linha, só com as partes preenchidas (usado no resumo e no WhatsApp)
+function enderecoTexto(cd) {
+  const cep = cd.cep ? 'CEP ' + String(cd.cep).replace(/^(\d{5})(\d{3})$/, '$1-$2') : '';
+  return [
+    [cd.logradouro, cd.numero].filter(Boolean).join(', '),
+    cd.complemento,
+    cd.bairro,
+    [cd.cidade, cd.estado].filter(Boolean).join(' — '),
+    cep,
+  ].filter(Boolean).join(', ');
 }
 
 async function coStep3Continue() {
   if (!entregaMode) { showToast('Escolha retirada ou entrega', 'erro'); return; }
   S.checkoutData.tipo_entrega = entregaMode;
-  if (!isRet(entregaMode) && entregaMode === 'entrega') {
-    const numero = document.getElementById('co-numero').value.trim();
-    if (!numero) { showToast('Informe o número do endereço', 'erro'); return; }
-    S.checkoutData.numero = numero;
-    S.checkoutData.complemento = document.getElementById('co-complemento').value.trim();
+  if (entregaMode === 'entrega') {
+    // O endereço vale como está nos campos (o cliente pode ter corrigido o que veio do CEP)
+    const val = id => document.getElementById(id).value.trim();
+    const cep = val('co-cep').replace(/\D/g,'');
+    if (cep.length !== 8) { showToast('Informe o CEP', 'erro'); return; }
+    if (cep !== S.checkoutData.cepBuscado) await buscarCEP();
+    const logradouro = val('co-logradouro'), numero = val('co-numero'), bairro = val('co-bairro');
+    if (!logradouro) { showToast('Informe a rua', 'erro'); return; }
+    if (!numero)     { showToast('Informe o número do endereço', 'erro'); return; }
+    if (!bairro)     { showToast('Informe o bairro', 'erro'); return; }
+    Object.assign(S.checkoutData, {
+      cep, logradouro, numero, bairro,
+      complemento: val('co-complemento'),
+      cidade: S.checkoutData.cidade || 'Rio de Janeiro',
+      estado: S.checkoutData.estado || 'RJ',
+    });
+    if (normBairro(bairro) !== S.checkoutData.freteBairro) await calcularFrete(bairro);
   }
   {
     const patch = { status: 'endereco_preenchido', tipo_entrega: entregaMode };
@@ -1880,7 +1926,7 @@ function renderSummary() {
     : '—';
   const enderecoStr = isRet(cd.tipo_entrega)
     ? `Retirada — ${LOJAS_RETIRADA[cd.tipo_entrega] || cd.tipo_entrega}`
-    : `${cd.logradouro}, ${cd.numero}${cd.complemento ? ', ' + cd.complemento : ''}, ${cd.bairro}, ${cd.cidade} — ${cd.estado}`;
+    : enderecoTexto(cd);
   const pagStr = cd.pagamento === 'pix' ? 'PIX' : 'Cartão de Crédito';
 
   document.getElementById('co-summary').innerHTML = `
@@ -2062,7 +2108,7 @@ function buildZapMsg(cd, subtotal, frete) {
     : '—';
   const endStr = isRet(cd.tipo_entrega)
     ? `Retirada na ${LOJAS_RETIRADA[cd.tipo_entrega] || cd.tipo_entrega}`
-    : `${cd.logradouro}, ${cd.numero}${cd.complemento ? ', ' + cd.complemento : ''}, ${cd.bairro}, ${cd.cidade} — ${cd.estado}`;
+    : enderecoTexto(cd);
   const dataStr = dtFormatted + (cd.horario ? ` (${cd.horario})` : '');
   const freteStr = cd.frete_a_confirmar ? 'A confirmar' : fmt(frete);
   const pagStr = cd.pagamento === 'pix' ? 'PIX' : 'Cartão de crédito';
