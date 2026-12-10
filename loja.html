@@ -519,17 +519,17 @@
             <div id="co-delivery-fields" class="hidden flex flex-col gap-3">
               <div class="flex gap-2">
                 <div class="flex-1">
-                  <label class="font-fig text-marrom-dk/70 text-xs mb-1 block">CEP *</label>
+                  <label class="font-fig text-marrom-dk/70 text-xs mb-1 block">CEP (opcional, preenche o endereço)</label>
                   <input id="co-cep" type="text" placeholder="00000-000" maxlength="9" class="w-full border-2 border-marrom/20 rounded-xl px-4 py-2.5 font-fig text-marrom-dk bg-white focus:border-amarelo outline-none text-sm" oninput="onCepInput(this)" style="transition:border-color .15s;">
                 </div>
                 <button onclick="buscarCEP()" class="btn bg-marrom-dk text-white font-fig text-sm px-4 rounded-xl self-end mb-0" style="height:44px;">Buscar</button>
               </div>
-              <input id="co-logradouro" type="text" placeholder="Rua / Avenida" class="w-full border-2 border-marrom/20 rounded-xl px-4 py-2.5 font-fig text-marrom-dk bg-white focus:border-amarelo outline-none text-sm" style="transition:border-color .15s;">
+              <input id="co-logradouro" type="text" placeholder="Rua / Avenida *" class="w-full border-2 border-marrom/20 rounded-xl px-4 py-2.5 font-fig text-marrom-dk bg-white focus:border-amarelo outline-none text-sm" style="transition:border-color .15s;">
               <div class="flex gap-2">
-                <input id="co-numero" type="text" placeholder="Número" class="w-28 border-2 border-marrom/20 rounded-xl px-4 py-2.5 font-fig text-marrom-dk bg-white focus:border-amarelo outline-none text-sm" style="transition:border-color .15s;">
+                <input id="co-numero" type="text" placeholder="Número *" class="w-28 border-2 border-marrom/20 rounded-xl px-4 py-2.5 font-fig text-marrom-dk bg-white focus:border-amarelo outline-none text-sm" style="transition:border-color .15s;">
                 <input id="co-complemento" type="text" placeholder="Complemento" class="flex-1 border-2 border-marrom/20 rounded-xl px-4 py-2.5 font-fig text-marrom-dk bg-white focus:border-amarelo outline-none text-sm" style="transition:border-color .15s;">
               </div>
-              <input id="co-bairro" type="text" placeholder="Bairro" onchange="calcularFrete(this.value.trim())" class="w-full border-2 border-marrom/20 rounded-xl px-4 py-2.5 font-fig text-marrom-dk bg-white focus:border-amarelo outline-none text-sm" style="transition:border-color .15s;">
+              <input id="co-bairro" type="text" placeholder="Bairro *" onchange="calcularFrete(this.value.trim())" class="w-full border-2 border-marrom/20 rounded-xl px-4 py-2.5 font-fig text-marrom-dk bg-white focus:border-amarelo outline-none text-sm" style="transition:border-color .15s;">
               <!-- Frete result -->
               <div id="co-frete-result" class="hidden bg-verde/15 border border-verde/30 rounded-xl px-4 py-2.5">
                 <p id="co-frete-text" class="font-fig text-marrom-dk text-sm"></p>
@@ -1801,14 +1801,16 @@ async function coStep3Continue() {
     // O endereço vale como está nos campos (o cliente pode ter corrigido o que veio do CEP)
     const val = id => document.getElementById(id).value.trim();
     const cep = val('co-cep').replace(/\D/g,'');
-    if (cep.length !== 8) { showToast('Informe o CEP', 'erro'); return; }
-    if (cep !== S.checkoutData.cepBuscado) await buscarCEP();
+    // CEP é opcional: só serve para preencher o endereço. O atendente confirma tudo no WhatsApp.
+    if (cep && cep.length !== 8) { showToast('CEP incompleto. Confira ou deixe em branco.', 'erro'); return; }
+    if (cep && cep !== S.checkoutData.cepBuscado) await buscarCEP();
+    if (!cep) { S.checkoutData.cep = null; S.checkoutData.cepBuscado = null; }
     const logradouro = val('co-logradouro'), numero = val('co-numero'), bairro = val('co-bairro');
     if (!logradouro) { showToast('Informe a rua', 'erro'); return; }
     if (!numero)     { showToast('Informe o número do endereço', 'erro'); return; }
     if (!bairro)     { showToast('Informe o bairro', 'erro'); return; }
     Object.assign(S.checkoutData, {
-      cep, logradouro, numero, bairro,
+      cep: cep || null, logradouro, numero, bairro,
       complemento: val('co-complemento'),
       cidade: S.checkoutData.cidade || 'Rio de Janeiro',
       estado: S.checkoutData.estado || 'RJ',
@@ -1941,7 +1943,7 @@ function renderSummary() {
       <div class="flex justify-between"><span>Frete:</span><span class="font-semibold text-marrom-dk">${freteLabel}</span></div>
       <div class="flex justify-between text-base border-t border-marrom/10 pt-2">
         <span class="font-semibold text-marrom-dk">Total:</span>
-        <span class="font-pipo font-bold text-marrom-dk">${fmt(totalFinal)}</span>
+        <span class="font-pipo font-bold text-marrom-dk">${fmt(totalFinal)}${!isRet(cd.tipo_entrega) && cd.frete_a_confirmar ? ' + frete' : ''}</span>
       </div>
       <div class="pt-2 border-t border-marrom/10 flex flex-col gap-1">
         <p><span class="text-marrom-dk/50">Data:</span> <strong class="text-marrom-dk">${dtFormatted}</strong></p>
@@ -2130,7 +2132,7 @@ function buildZapMsg(cd, subtotal, frete) {
   msg += `*Itens:*\n${itensStr}\n\n`;
   msg += `*Subtotal:* ${fmt(subtotal)}\n`;
   if (!isRet(cd.tipo_entrega)) msg += `*Frete:* ${freteStr}\n`;
-  msg += `*Total:* ${fmt(totalFinal)}\n\n`;
+  msg += `*Total:* ${fmt(totalFinal)}${!isRet(cd.tipo_entrega) && cd.frete_a_confirmar ? ' + frete (a confirmar)' : ''}\n\n`;
   msg += `*Data:* ${dataStr}\n`;
   msg += `*Entrega:* ${endStr}\n`;
   msg += `*Pagamento:* ${pagStr}`;
