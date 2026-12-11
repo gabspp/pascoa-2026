@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Santo Favo — Natal 2026</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.ico?v=2" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+  <script>
+    // Endereço com barra no final (ex.: /loja/): manda para o endereço sem a barra
+    (function () {
+      var p = location.pathname;
+      var limpo = p.replace(/\/+$/, '');
+      if (limpo !== p && limpo !== '') location.replace(limpo + location.search + location.hash);
+    })();
+  </script>
+  <style>
+    @font-face { font-family:'Pipo'; src:url('/fonts/Pipo/Pipo-Bold.otf') format('opentype'); font-weight:700; font-display:swap; }
+    @font-face { font-family:'FigGrotesk'; src:url('/fonts/Fig Grotesk/FigGrotesk-Regular.otf') format('opentype'); font-weight:400; font-display:swap; }
+    :root {
+      --ceia: #7f0606; --ceia-dk: #5c0404; --amarelo: #ffcc1c; --cream: #fdf8f0;
+      --marrom-xdk: #3d1a08; --ease: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    * { box-sizing: border-box; margin: 0; }
+    html, body { height: 100%; }
+    body {
+      min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 32px 16px;
+      font-family: 'FigGrotesk', system-ui, sans-serif; line-height: 1.7; color: var(--cream);
+      background:
+        radial-gradient(60% 50% at 15% 10%, rgba(255,204,28,.14), transparent 70%),
+        radial-gradient(50% 45% at 90% 95%, rgba(255,77,121,.12), transparent 70%),
+        linear-gradient(160deg, var(--ceia), var(--ceia-dk));
+    }
+    main { width: 100%; max-width: 420px; text-align: center; animation: entra .4s var(--ease) both; }
+    @keyframes entra { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+    .logo { width: 200px; height: auto; margin: 0 auto 32px; display: block; }
+    h1 { font-family: 'Pipo', Georgia, serif; font-weight: 700; font-size: 32px; letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 12px; }
+    p { font-size: 16px; opacity: .85; margin-bottom: 32px; }
+    .botoes { display: flex; flex-direction: column; gap: 12px; }
+    a.btn {
+      display: block; padding: 16px 24px; border-radius: 16px; text-decoration: none; font-family: 'Pipo', Georgia, serif;
+      font-weight: 700; font-size: 18px; transition: transform .2s var(--ease), opacity .2s ease;
+    }
+    a.btn:hover { transform: translateY(-2px); }
+    a.btn:active { transform: scale(.97); }
+    a.btn:focus-visible { outline: 3px solid var(--amarelo); outline-offset: 3px; }
+    .principal { background: var(--amarelo); color: var(--marrom-xdk);
+      box-shadow: 0 2px 4px rgba(61,26,8,.18), 0 10px 24px rgba(61,26,8,.28); }
+    .secundario { color: var(--cream); border: 2px solid rgba(253,248,240,.35); }
+    .secundario:hover { opacity: .9; }
+  </style>
+</head>
+<body>
+  <main>
+    <img class="logo" src="/brand_assets/Santo-Favo-Logo-Amarelo-Horizontal.png" alt="Santo Favo">
+    <h1>Ops, esse endereço não existe</h1>
+    <p>Mas os pães de mel de Natal estão aqui. É só seguir pela loja.</p>
+    <div class="botoes">
+      <a class="btn principal" href="/loja">Ir para a loja de Natal</a>
+      <a class="btn secundario" href="/">Página inicial</a>
+    </div>
+  </main>
+</body>
+</html>
