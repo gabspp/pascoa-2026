@@ -498,7 +498,7 @@ function renderProdutos() {
             p.tipo,
             p.is_especial_mes ? 'preço fixo, sem desconto por quantidade' : '',
             p.antecedencia_dias ? `${p.antecedencia_dias} dias de antecedência` : '',
-            e ? `vendidos ${e.vendidos} de ${e.limite} (restam ${e.restante})` : '',
+            e ? `${e.vendidos} em pedidos do site${e.restante <= 0 ? ' · esgotado' : ''}` : '',
           ].filter(Boolean).join(' · ');
           let precoHtml;
           if (p.tipo === 'caixa') {
@@ -520,6 +520,11 @@ function renderProdutos() {
             <p class="font-fig text-marrom-dk/40 text-xs">${detalhes}</p>
             ${semPreco ? `<p class="font-fig text-rosa text-xs font-semibold">Sem preço: defina antes de ativar</p>` : ''}
           </div>
+          ${e ? `<label class="flex items-center gap-1 flex-shrink-0" title="Quantas unidades o site ainda pode vender">
+            <span class="font-fig text-marrom-dk/50 text-xs">Restam</span>
+            <input type="number" step="1" min="0" inputmode="numeric" value="${e.restante}" onchange="updateRestante('${p.id}', this)"
+              class="w-16 border-2 border-marrom/15 rounded-lg px-2 py-1 font-fig text-sm text-marrom-dk text-right bg-white hover:border-marrom/40 focus-visible:border-amarelo">
+          </label>` : ''}
           <div class="flex items-center gap-1 flex-shrink-0">${precoHtml}</div>
           <label class="toggle flex-shrink-0">
             <input type="checkbox" ${p.ativo ? 'checked' : ''} onchange="toggleProduto('${p.id}', this.checked, this)">
@@ -544,6 +549,33 @@ async function toggleProduto(id, ativo, el) {
   }
   await sb.from('produtos').update({ ativo }).eq('id', id);
   if (p) { p.ativo = ativo; renderProdutos(); }
+}
+
+// "Restam" = quantas o site ainda pode vender. O banco guarda o limite total,
+// então limite = vendidos no site (consultado na hora) + restam.
+async function updateRestante(id, el) {
+  const restam = Number(el.value);
+  if (el.value.trim() === '' || !Number.isInteger(restam) || restam < 0) {
+    alert('Digite um número inteiro, de 0 para cima.');
+    el.value = el.defaultValue;
+    return;
+  }
+  el.disabled = true;
+  try {
+    const { data: est, error: erroEst } = await sb.rpc('estoque_restante');
+    if (erroEst) throw erroEst;
+    const atual = (est || []).find(e => e.produto_id === id);
+    if (!atual) throw new Error('estoque não encontrado');
+    const { data, error } = await sb.from('produtos')
+      .update({ limite_unidades: atual.vendidos + restam }).eq('id', id).select('id');
+    if (error) throw error;
+    if (!data || !data.length) throw new Error('sem permissão. Saia e entre de novo no admin.');
+    await loadProdutos();
+  } catch (e) {
+    alert('Não foi possível salvar: ' + e.message);
+    el.value = el.defaultValue;
+    el.disabled = false;
+  }
 }
 
 async function updatePreco(id, val, tipo) {
